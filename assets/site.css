@@ -51,7 +51,7 @@ h1, h2, .soon { text-shadow:var(--halo) }
 .tag .in p { font-size:14px; color:var(--soft); margin:0; line-height:1.5 }
 .acts { display:flex; align-items:center; gap:16px; margin-top:16px }
 .act { flex:1; font-size:14px; font-weight:700; padding:10px 14px; text-align:center; background:var(--ink); color:var(--label) }
-.act.dl, .act.ghost { background:transparent; color:var(--ink); box-shadow:inset 0 0 0 1.5px var(--ink) }
+.act.ghost { background:transparent; color:var(--ink); box-shadow:inset 0 0 0 1.5px var(--ink) }
 .soon { margin:30px 0 0; font-size:14px; color:var(--soft) }
 
 /* 바닥글 */
