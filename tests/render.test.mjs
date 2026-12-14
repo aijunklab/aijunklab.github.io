@@ -116,6 +116,6 @@ test('문의 창: 누르면 열리는 dialog, 작품 목록과 내용 종류', (
   for (const k of ['고장 났어요', '쓰기 불편해요', '이런 게 있으면 좋겠어요', '연수·강의 문의']) assert.match(h, new RegExp(k))
   assert.match(h, /<textarea[^>]*name="message"[^>]*required/)
   assert.match(h, /name="email" type="email"/)
-  assert.match(h, /학생 이름/)
+  assert.match(h, /한 줄만 적어도/)
   assert.match(h, /name="botcheck"[^>]*hidden|hidden[^>]*name="botcheck"/)
 })
