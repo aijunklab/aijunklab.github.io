@@ -28,7 +28,7 @@ test('배열이 아니면 거부', () => assert.throws(() => validateWorks({}), 
 test('분류 이름', () => assert.deepEqual(KIND_LABEL, { tool: '교사 도구', play: '딴짓' }))
 test('실제 works.json이 통과한다', () => {
   const list = validateWorks(JSON.parse(readFileSync(new URL('../works.json', import.meta.url), 'utf8')))
-  assert.deepEqual(list.map(x => x.slug), ['seat-draft', 'offside-flag', 'pe-routine', 'pizza-catch'])
+  assert.deepEqual(list.map(x => x.slug), ['seat-draft', 'offside-flag', 'pizza-catch', 'pe-routine'])
 })
 test('문구에 쉼표가 있으면 거부 (AI 같은 말투 방지)', () => {
   for (const f of ['name', 'line', 'problem', 'attempt', 'result']) assert.throws(() => validateWorks([w({ [f]: '가나, 다라' })]), new RegExp(`${f}.*쉼표`))

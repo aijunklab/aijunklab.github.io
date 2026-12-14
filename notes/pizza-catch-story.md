@@ -1,6 +1,6 @@
 ---
 title: 엑셀 위에서 다이빙 캐치
-date: 2026-12-14
+date: 2026-10-15
 work: pizza-catch
 summary: 몰래 하는 게임의 첫 번째 규칙은 들키지 않는 것
 draft: true
