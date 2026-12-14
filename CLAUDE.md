@@ -13,7 +13,7 @@
 
 ## 구조
 
-- `works.json`: 작품 목록의 유일한 출처. 게임처럼 단축키로 시작하는 작품은 `howto`(hotkey·steps·keys·tips)를 넣으면 설명창에 게임 방법이 나온다. `lib/works.mjs`의 `validateWorks`가 검사하고 최신순으로 정렬한다. 검사에 실패하면 빌드는 아무 파일도 쓰지 않는다.
+- `works.json`: 작품 목록의 유일한 출처. 게임처럼 단축키로 시작하는 작품은 `howto`(hotkey·steps·keys·tips)를 넣으면 설명창에 게임 방법이 나온다. `version`(1.0.0 꼴)·`updated`(YYYY-MM)·`changes`([YYYY-MM-DD, 문구] 목록, 최신 5개 표시)는 설명창의 버전 줄과 업데이트 기록이 된다. 기록은 실제 커밋·작업 날짜에서 뽑는다. `lib/works.mjs`의 `validateWorks`가 검사하고 최신순으로 정렬한다. 검사에 실패하면 빌드는 아무 파일도 쓰지 않는다.
 - `lib/render.mjs`: 카드·설명창·상세·머리글·바닥글 HTML. 카드의 작품 이름(과 화면)을 누르면 카드 안의 `<dialog class="sheet">` 설명창이 열린다(`assets/filter.js`). `/works/<slug>/` 상세 쪽은 링크 공유와 미리보기 이미지용으로 남겨 둔다. 사용자 글은 전부 `escapeHtml`을 거친다. `index.html`/`404.html`의 머리글·바닥글은 이 함수들 출력을 붙여 넣은 것이라, 바꿀 땐 두 곳을 같이 고친다.
 - `lib/build.mjs`: `<!-- works:start -->`~`<!-- works:end -->` 사이를 카드로 갈아 끼우고, 없어진 작품의 `works/<slug>/` 폴더는 지운다. 명조 글꼴은 Google Fonts `text=` 부분 글꼴이라 제목에 새 글자가 생기면 빌드가 링크를 다시 계산한다.
 - `src/hero.js` 상호작용: 노트북 화면 클릭 → 그 작품 설명창, 캐릭터 클릭 → 깡충, 고개는 마우스를 따라봄. 정지 그림이 먼저 떠 있다가 첫 장면이 그려지면 `#stage.live`로 맞바꾼다.
