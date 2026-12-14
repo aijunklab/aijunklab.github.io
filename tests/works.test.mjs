@@ -1,0 +1,32 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { validateWorks, KIND_LABEL } from '../lib/works.mjs'
+
+const base = {
+  slug: 'seat-draft', name: '자리 드래프트', kind: 'tool', date: '2026-12',
+  line: '자리 뽑기를 농구 드래프트 중계로', problem: 'p', attempt: 'a', result: 'r',
+  run: { type: 'web', url: 'https://aijunklab.github.io/seat-draft/' },
+  reel: null, shot: 'assets/shots/seat-draft.jpg',
+}
+const w = (over = {}) => ({ ...base, ...over })
+
+test('정상 목록은 최신순으로 정렬된다', () => {
+  const out = validateWorks([w({ slug: 'a', date: '2026-10' }), w({ slug: 'b', date: '2026-12' })])
+  assert.deepEqual(out.map(x => x.slug), ['b', 'a'])
+})
+test('필수 항목이 빠지면 slug와 항목명을 말한다', () => {
+  assert.throws(() => validateWorks([w({ line: '' })]), /seat-draft.*line/)
+})
+test('kind 오탈자', () => assert.throws(() => validateWorks([w({ kind: 'tools' })]), /kind/))
+test('slug 중복', () => assert.throws(() => validateWorks([w(), w()]), /중복/))
+test('slug는 영소문자·숫자·하이픈만', () => assert.throws(() => validateWorks([w({ slug: '자리 드래프트' })]), /slug/))
+test('download는 size가 필요', () => assert.throws(() => validateWorks([w({ run: { type: 'download', url: 'https://x' } })]), /size/))
+test('date 형식', () => assert.throws(() => validateWorks([w({ date: '2026.12' })]), /date/))
+test('run.url은 https', () => assert.throws(() => validateWorks([w({ run: { type: 'web', url: 'javascript:alert(1)' } })]), /url/))
+test('배열이 아니면 거부', () => assert.throws(() => validateWorks({}), /배열/))
+test('분류 이름', () => assert.deepEqual(KIND_LABEL, { tool: '교사 도구', play: '딴짓' }))
+test('실제 works.json이 통과한다', () => {
+  const list = validateWorks(JSON.parse(readFileSync(new URL('../works.json', import.meta.url), 'utf8')))
+  assert.deepEqual(list.map(x => x.slug), ['seat-draft', 'offside-flag', 'pizza-catch'])
+})
