@@ -16,6 +16,8 @@
 - `works.json`: 작품 목록의 유일한 출처. 게임처럼 단축키로 시작하는 작품은 `howto`(hotkey·steps·keys·tips)를 넣으면 설명창에 게임 방법이 나온다. `lib/works.mjs`의 `validateWorks`가 검사하고 최신순으로 정렬한다. 검사에 실패하면 빌드는 아무 파일도 쓰지 않는다.
 - `lib/render.mjs`: 카드·설명창·상세·머리글·바닥글 HTML. 카드의 작품 이름(과 화면)을 누르면 카드 안의 `<dialog class="sheet">` 설명창이 열린다(`assets/filter.js`). `/works/<slug>/` 상세 쪽은 링크 공유와 미리보기 이미지용으로 남겨 둔다. 사용자 글은 전부 `escapeHtml`을 거친다. `index.html`/`404.html`의 머리글·바닥글은 이 함수들 출력을 붙여 넣은 것이라, 바꿀 땐 두 곳을 같이 고친다.
 - `lib/build.mjs`: `<!-- works:start -->`~`<!-- works:end -->` 사이를 카드로 갈아 끼우고, 없어진 작품의 `works/<slug>/` 폴더는 지운다. 명조 글꼴은 Google Fonts `text=` 부분 글꼴이라 제목에 새 글자가 생기면 빌드가 링크를 다시 계산한다.
+- `src/hero.js` 상호작용: 노트북 화면 클릭 → 그 작품 설명창, 캐릭터 클릭 → 깡충, 고개는 마우스를 따라봄. 정지 그림이 먼저 떠 있다가 첫 장면이 그려지면 `#stage.live`로 맞바꾼다.
+- 방문 통계: `assets/filter.js`가 `window.goatcounter`가 있을 때만 설명창 열기(`open-<slug>`)와 실행·내려받기(`data-count`)를 센다. 통계 스크립트 태그는 GoatCounter 코드를 받은 뒤 `index.html`에 넣는다.
 - `src/hero-scene.js`: 3D 모양(노트북+인형). 렌더러 없이 만들 수 있어 `tests/hero-scene.test.mjs`가 앞머리·정수리·앉은 높이·신발 높이·손 흔드는 팔 방향을 검사한다. `src/hero.js`: 렌더러·애니메이션·화면 라벨(works.json 최신 3개). 움직임 줄이기 설정이거나 WebGL이 없으면 `assets/hero-still.jpg`(흰 바탕으로 찍어 `mix-blend-mode:multiply`로 모눈이 비침)를 대신 보여 준다.
 - `assets/site.css`: 색은 맨 위 변수. 3D 화면 라벨 색(`src/hero.js`의 `KIND`)과 `tools/og.html`은 CSS 변수를 못 써서 hex를 직접 맞춘다.
 

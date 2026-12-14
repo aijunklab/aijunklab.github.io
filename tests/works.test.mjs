@@ -40,3 +40,8 @@ test('howto는 선택이고 있으면 모양을 검사한다', () => {
   assert.throws(() => validateWorks([w({ howto: { ...howto, keys: [['Space']] } })]), /howto/)
   assert.throws(() => validateWorks([w({ howto: { ...howto, steps: ['가, 나'] } })]), /쉼표/)
 })
+test('version과 updated는 선택이고 있으면 모양을 검사한다', () => {
+  assert.doesNotThrow(() => validateWorks([w({ version: '1.2.0', updated: '2027-01' })]))
+  assert.throws(() => validateWorks([w({ version: 'v1' })]), /version/)
+  assert.throws(() => validateWorks([w({ updated: '2027-1' })]), /updated/)
+})

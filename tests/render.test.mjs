@@ -77,3 +77,8 @@ test('게임 방법: 설명창에 시작 단계와 키 표와 팁', () => {
 })
 test('게임 방법: 카드에는 단축키 안내를 따로 두지 않는다 (설명창에서 충분)', () => assert.doesNotMatch(renderCard(game), /class="hint"/))
 test('게임 방법이 없으면 섹션도 없음', () => assert.doesNotMatch(renderCard(web), /게임 방법|class="hint"/))
+test('설명창: 버전과 마지막 업데이트 (없으면 만든 달)', () => {
+  assert.match(renderCard({ ...dl, version: '1.2.0', updated: '2027-01' }), /버전 1\.2\.0[\s\S]*2027년 1월 업데이트/)
+  assert.match(renderCard(web), /2026년 12월 업데이트/)
+  assert.doesNotMatch(renderCard(web), /버전/)
+})

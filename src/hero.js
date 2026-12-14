@@ -1,5 +1,5 @@
 // 첫 화면 3D: 렌더러·카메라·끌어서 돌리기·애니메이션. 모양은 hero-scene.js.
-// WebGL이 없거나 움직임 줄이기 설정이면 같은 구도의 정지 그림(.hero-still)으로 대신한다.
+// 정지 그림(.hero-still)이 먼저 떠 있다가 첫 3D 장면이 그려지면 맞바꾼다. WebGL이 없거나 움직임 줄이기면 정지 그림 그대로.
 import * as THREE from 'three'
 import { buildScene } from './hero-scene.js'
 
@@ -56,9 +56,9 @@ function webglOk() {
   try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')) } catch { return false }
 }
 
-export async function startHero(host, still) {
+export async function startHero(host) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
-  if (reduced || !webglOk()) { still.hidden = false; return }
+  if (reduced || !webglOk()) return // 정지 그림이 처음부터 떠 있으니 그대로 둔다
 
   const works = await fetch('/works.json').then((r) => r.json()).then((l) => l.sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3)).catch(() => [])
   const labels = screenLabels(works)
@@ -69,7 +69,7 @@ export async function startHero(host, still) {
   const pivot = new THREE.Group(); pivot.add(s.root); scene.add(pivot)
 
   let renderer
-  try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }) } catch { still.hidden = false; return }
+  try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }) } catch { return }
   host.prepend(renderer.domElement)
   const cam = new THREE.PerspectiveCamera(24, 1, 0.1, 50)
   const resize = () => {
@@ -82,37 +82,66 @@ export async function startHero(host, still) {
   new ResizeObserver(resize).observe(host); resize()
 
   const REST = -0.28
-  // 노트북 화면을 누르면(끌지 않고) 지금 떠 있는 작품의 설명창을 연다
+  // 누른 곳: 노트북 화면이면 지금 떠 있는 작품의 설명창, 캐릭터면 깡충 뛰며 인사
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2()
-  const onScreen = (e) => {
+  const pick = (e) => {
     const r = renderer.domElement.getBoundingClientRect()
     ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1)
     ray.setFromCamera(ndc, cam)
-    return ray.intersectObjects([s.screen, s.figure], true)[0]?.object === s.screen
+    let o = ray.intersectObjects([s.screen, s.figure], true)[0]?.object
+    if (o === s.screen) return 'screen'
+    for (; o; o = o.parent) if (o === s.figure) return 'figure'
+    return null
   }
   let dragX = null, downX = 0, downY = 0, yaw = REST, vel = 0
   host.addEventListener('pointerdown', (e) => { dragX = downX = e.clientX; downY = e.clientY; host.setPointerCapture(e.pointerId) })
   host.addEventListener('pointermove', (e) => {
-    if (dragX === null) { host.style.cursor = onScreen(e) ? 'pointer' : ''; return }
+    if (dragX === null) { host.style.cursor = pick(e) ? 'pointer' : ''; return }
     vel = (e.clientX - dragX) * 0.01; yaw += vel; dragX = e.clientX
   })
+  const HOP_SEC = 0.7, baseY = s.figure.position.y
+  let t = 0, hopAt = -9
   host.addEventListener('pointerup', (e) => {
     dragX = null
-    if (Math.hypot(e.clientX - downX, e.clientY - downY) < 6 && onScreen(e)) document.querySelector(`[data-open="w-${labels.current()}"]`)?.click()
+    if (Math.hypot(e.clientX - downX, e.clientY - downY) >= 6) return
+    const hit = pick(e)
+    if (hit === 'screen') document.querySelector(`[data-open="w-${labels.current()}"]`)?.click()
+    else if (hit === 'figure' && t - hopAt > HOP_SEC) hopAt = t
   })
 
+  // 고개가 마우스를 따라 돌아본다. 마우스가 창 밖으로 나가면 정면으로
+  let lookX = 0, lookY = 0
+  addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return
+    const r = host.getBoundingClientRect()
+    lookX = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width * 0.7)) / (r.width * 0.6)))
+    lookY = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height * 0.45)) / (r.height * 0.6)))
+  })
+  document.addEventListener('pointerleave', () => { lookX = lookY = 0 })
+
   // 화면 밖이거나 탭이 숨겨지면 그리지 않는다(휴대폰 배터리)
-  let visible = true, raf = 0
+  let visible = true, raf = 0, shown = false
   const t0 = performance.now()
   const frame = (now) => {
     raf = 0
-    const t = (now - t0) / 1000
+    t = (now - t0) / 1000
     if (dragX === null) { vel *= 0.92; yaw += vel; yaw += (REST - yaw) * 0.02 }
     pivot.rotation.y = yaw
     s.torso.position.y = Math.sin(t * 1.8) * 0.004
+    s.head.rotation.y += (lookX * 0.5 - s.head.rotation.y) * 0.08
+    s.head.rotation.x += (lookY * 0.22 - s.head.rotation.x) * 0.08
     s.head.rotation.z = Math.sin(t * 1.1) * 0.06
-    s.waveArm.rotation.z = t % 6 < 2 ? Math.sin(t * 7) * 0.25 : 0 // 6초마다 2초 손 흔들기
+    const hop = (t - hopAt) / HOP_SEC
+    if (hop < 1) {
+      s.figure.position.y = baseY + Math.sin(Math.PI * hop) * 0.14
+      s.waveArm.rotation.z = Math.sin(t * 16) * 0.35
+    } else {
+      s.figure.position.y = baseY
+      s.waveArm.rotation.z = t % 6 < 2 ? Math.sin(t * 7) * 0.25 : 0 // 6초마다 2초 손 흔들기
+    }
     renderer.render(scene, cam)
+    // 첫 장면이 그려진 뒤에 정지 그림과 맞바꾼다(그 전까지는 정지 그림이 자리를 지킨다)
+    if (!shown) { shown = true; host.classList.add('live') }
     if (visible && !document.hidden) raf = requestAnimationFrame(frame)
   }
   const wake = () => { if (!raf && visible && !document.hidden) raf = requestAnimationFrame(frame) }
@@ -123,4 +152,4 @@ export async function startHero(host, still) {
 }
 
 const host = document.getElementById('stage')
-if (host) startHero(host, host.querySelector('.hero-still'))
+if (host) startHero(host)
