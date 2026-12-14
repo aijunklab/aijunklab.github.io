@@ -94,3 +94,13 @@ test('demo 작품: 둘러보기 버튼과 배포 계획 없음 안내', () => {
   assert.match(html, /배포 계획 없음/)
   assert.doesNotMatch(html, /바로 실행|내려받기/)
 })
+test('설명창: 수업에서 쓰는 장면 한 줄 (카드에는 없음)', () => {
+  const html = renderCard({ ...web, usage: '자리 바꾸는 날 10분' })
+  const [card, sheet] = html.split('<dialog')
+  assert.doesNotMatch(card, /자리 바꾸는 날/)
+  assert.match(sheet, /class="s-use"[\s\S]*수업에서는[\s\S]*자리 바꾸는 날 10분/)
+})
+test('설명창: 노트가 있으면 만든 이야기 링크', () => {
+  assert.match(renderCard(web, { slug: 'why-seat', title: '왜' }), /href="\/notes\/why-seat\/"[^>]*>만든 이야기 읽기/)
+  assert.doesNotMatch(renderCard(web), /만든 이야기/)
+})

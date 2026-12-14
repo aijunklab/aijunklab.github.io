@@ -59,3 +59,40 @@ test('명조 글꼴 주소에 제목과 작품 이름 글자가 들어간다', (
   for (const ch of '체육교사옾드래프트없') assert.ok(text.includes(ch), ch)
   assert.match(readFileSync(join(root, 'works/pizza-catch/index.html'), 'utf8'), /id="serif-font" rel="stylesheet" href="https:/)
 })
+
+const NOTE = (extra = '') => `---\ntitle: 자리 바꾸는 날\ndate: 2026-12-14\nwork: seat-draft\nsummary: 왜 쇼로 만들었나\n${extra}---\n본문 문단\n`
+const NOTES_SHELL = SHELL.replace('</div></body>', '</div>\n<!-- notes:start -->\n<!-- notes:end -->\n</body>')
+
+test('노트: 페이지·홈 목록·설명창 링크를 만든다', () => {
+  const root = site(NOTES_SHELL)
+  mkdirSync(join(root, 'notes'))
+  writeFileSync(join(root, 'notes', 'why-seat.md'), NOTE())
+  const r = build(root)
+  assert.equal(r.notes, 1)
+  const page = readFileSync(join(root, 'notes/why-seat/index.html'), 'utf8')
+  assert.match(page, /<h1>자리 바꾸는 날<\/h1>/)
+  assert.match(page, /<p>본문 문단<\/p>/)
+  assert.match(page, /href="\/#seat-draft"/)
+  const index = readFileSync(join(root, 'index.html'), 'utf8')
+  assert.match(index, /<!-- notes:start -->[\s\S]*href="\/notes\/why-seat\/"[\s\S]*<!-- notes:end -->/)
+  assert.match(index, /만든 이야기 읽기/)
+})
+
+test('노트: 초안은 drafts 옵션 없이는 빠지고 예전 페이지도 지운다', () => {
+  const root = site(NOTES_SHELL)
+  mkdirSync(join(root, 'notes'))
+  writeFileSync(join(root, 'notes', 'why-seat.md'), NOTE())
+  build(root)
+  writeFileSync(join(root, 'notes', 'why-seat.md'), NOTE('draft: true\n'))
+  assert.equal(build(root).notes, 0)
+  assert.ok(!existsSync(join(root, 'notes/why-seat/index.html')))
+  assert.doesNotMatch(readFileSync(join(root, 'index.html'), 'utf8'), /why-seat/)
+  assert.equal(build(root, { drafts: true }).notes, 1)
+})
+
+test('노트 표식이 없는 index.html도 그대로 빌드된다', () => {
+  const root = site()
+  mkdirSync(join(root, 'notes'))
+  writeFileSync(join(root, 'notes', 'why-seat.md'), NOTE())
+  assert.doesNotThrow(() => build(root))
+})

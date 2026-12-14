@@ -53,3 +53,7 @@ test('changes는 [YYYY-MM-DD 문구] 목록이고 쉼표를 거부한다', () =>
 test('demo는 배포하지 않는 작품의 둘러보기 주소', () => {
   assert.doesNotThrow(() => validateWorks([w({ run: { type: 'demo', url: 'https://aijunklab.github.io/demo/fitness/' } })]))
 })
+test('usage는 선택이고 쉼표 없는 한 줄', () => {
+  assert.doesNotThrow(() => validateWorks([w({ usage: '자리 바꾸는 날 수업 시작 10분' })]))
+  assert.throws(() => validateWorks([w({ usage: '첫 시간, 10분' })]), /usage/)
+})
