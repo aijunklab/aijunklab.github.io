@@ -16,9 +16,10 @@ function save(img) {
 
 app.whenReady().then(async () => {
   try {
-    if (o.file) { save(nativeImage.createFromPath(o.file)); return }
-    const win = new BrowserWindow({ width: o.w ?? 1440, height: o.h ?? 900, show: false, useContentSize: true })
-    await win.loadURL(o.url)
+    if (o.file) { const img = nativeImage.createFromPath(o.file); save(o.clip ? img.crop(o.clip) : img); return }
+    const win = new BrowserWindow({ width: o.w ?? 1440, height: o.h ?? 900, show: false, useContentSize: true, webPreferences: { offscreen: !!o.offscreen, backgroundThrottling: false, partition: 'shoot', preload: o.preload && require('node:path').resolve(o.preload) } }) // 메모리 전용 저장소: 남의 저장 데이터가 섞이지 않게
+    if (o.offscreen) win.webContents.setFrameRate(60)
+    await (o.url.startsWith('http') ? win.loadURL(o.url) : win.loadFile(require('node:path').resolve(o.url)))
     if (o.js) await win.webContents.executeJavaScript(o.js)
     await new Promise((r) => setTimeout(r, o.wait ?? 1500))
     save(await win.webContents.capturePage(o.clip))
