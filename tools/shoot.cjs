@@ -25,6 +25,8 @@ app.whenReady().then(async () => {
     if (o.js) { const r = await win.webContents.executeJavaScript(o.js); if (r !== undefined) fs.writeFileSync(o.out + '.js.txt', String(r)) }
     // clickAt: {x,y} 를 진짜 마우스 입력으로 누른다
     if (o.clickAt) { await new Promise((r) => setTimeout(r, o.clickDelay ?? 2500)); for (const type of ['mouseMove', 'mouseDown', 'mouseUp']) win.webContents.sendInputEvent({ type, x: o.clickAt.x, y: o.clickAt.y, button: 'left', clickCount: 1 }) }
+    // drag: {x1,y1,x2,y2} 진짜 마우스로 누른 채 끌기
+    if (o.drag) { await new Promise((r) => setTimeout(r, o.clickDelay ?? 2500)); const d = o.drag, send = (type, x, y) => win.webContents.sendInputEvent({ type, x, y, button: 'left', clickCount: 1 }); send('mouseMove', d.x1, d.y1); send('mouseDown', d.x1, d.y1); for (let i = 1; i <= 20; i++) { send('mouseMove', Math.round(d.x1 + (d.x2 - d.x1) * i / 20), Math.round(d.y1 + (d.y2 - d.y1) * i / 20)); await new Promise((r) => setTimeout(r, 16)) } send('mouseUp', d.x2, d.y2); if (o.after) fs.writeFileSync(o.out + '.after.txt', String(await win.webContents.executeJavaScript(o.after))) }
     // clipSel: 그 요소가 차지한 영역만 찍는다
     if (o.clipSel) o.clip = await win.webContents.executeJavaScript(`(() => { const r = document.querySelector(${JSON.stringify(o.clipSel)}).getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width), height: Math.round(r.height) } })()`)
     await new Promise((r) => setTimeout(r, o.wait ?? 1500))

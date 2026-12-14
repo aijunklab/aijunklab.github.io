@@ -23,11 +23,11 @@ a:focus-visible, button:focus-visible, #stage:focus-visible { outline:2px solid 
 h1, h2, .soon { text-shadow:var(--halo) }
 .hero h1 { font-family:var(--serif); font-weight:700; font-size:clamp(28px,3.3vw,52px); line-height:1.25; letter-spacing:-.035em; margin:0 }
 .hero h1 span { display:block; white-space:nowrap }
-#stage { height:min(72vh,640px); position:relative; cursor:grab }
+#stage { height:min(72vh,640px); position:relative; cursor:grab; user-select:none; -webkit-user-select:none }
 #stage canvas { display:block; position:relative; opacity:0; transition:opacity .5s ease }
 #stage.live canvas { opacity:1 }
-.hero-still { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; display:block; mix-blend-mode:multiply; transition:opacity .5s ease } /* 흰 바탕으로 찍어 두어 모눈이 비쳐 보인다 */
-#stage.live .hero-still { opacity:0 }
+.hero-still { pointer-events:none; user-select:none; -webkit-user-drag:none; position:absolute; inset:0; width:100%; height:100%; object-fit:contain; display:block; mix-blend-mode:multiply; transition:opacity .5s ease } /* 흰 바탕으로 찍어 두어 모눈이 비쳐 보인다 */
+#stage.live .hero-still { opacity:0; visibility:hidden; transition:opacity .5s ease, visibility 0s .5s }
 
 /* 만든 것 */
 .works { max-width:1400px; margin:0 auto; padding:72px 44px 40px }

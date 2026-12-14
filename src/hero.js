@@ -95,8 +95,9 @@ export async function startHero(host) {
   }
   let dragX = null, downX = 0, downY = 0, yaw = REST, vel = 0
   host.addEventListener('pointerdown', (e) => { dragX = downX = e.clientX; downY = e.clientY; host.setPointerCapture(e.pointerId) })
+  let hover = null // 마우스가 올라간 곳은 그리는 김에 한 번만 따진다(움직일 때마다 3D 판정을 하면 버벅인다)
   host.addEventListener('pointermove', (e) => {
-    if (dragX === null) { host.style.cursor = pick(e) ? 'pointer' : ''; return }
+    if (dragX === null) { if (e.pointerType === 'mouse') hover = e; return }
     vel = (e.clientX - dragX) * 0.01; yaw += vel; dragX = e.clientX
   })
   const HOP_SEC = 0.7, baseY = s.figure.position.y
@@ -127,6 +128,7 @@ export async function startHero(host) {
     t = (now - t0) / 1000
     if (dragX === null) { vel *= 0.92; yaw += vel; yaw += (REST - yaw) * 0.02 }
     pivot.rotation.y = yaw
+    if (hover) { host.style.cursor = pick(hover) ? 'pointer' : ''; hover = null }
     s.torso.position.y = Math.sin(t * 1.8) * 0.004
     s.head.rotation.y += (lookX * 0.5 - s.head.rotation.y) * 0.08
     s.head.rotation.x += (lookY * 0.22 - s.head.rotation.x) * 0.08
