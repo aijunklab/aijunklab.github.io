@@ -75,5 +75,5 @@ test('게임 방법: 설명창에 시작 단계와 키 표와 팁', () => {
   assert.match(h, /<kbd>Space<\/kbd>/)
   assert.match(h, /다른 창을 누르면 사라져요/)
 })
-test('게임 방법: 카드 버튼 아래 단축키 안내', () => assert.match(renderCard(game), /class="hint">받은 뒤 <kbd>Ctrl \+ Shift \+ F<\/kbd>로 시작/))
+test('게임 방법: 카드에는 단축키 안내를 따로 두지 않는다 (설명창에서 충분)', () => assert.doesNotMatch(renderCard(game), /class="hint"/))
 test('게임 방법이 없으면 섹션도 없음', () => assert.doesNotMatch(renderCard(web), /게임 방법|class="hint"/))

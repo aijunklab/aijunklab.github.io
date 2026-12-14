@@ -140,7 +140,6 @@ h1, h2, .soon { text-shadow:var(--halo) }
 
 /* 게임 방법 */
 kbd { font-family:inherit; font-size:.86em; font-weight:700; color:var(--ink); padding:2px 7px; background:var(--label); box-shadow:inset 0 0 0 1px rgba(28,47,74,.28), 0 1px 0 rgba(28,47,74,.28); white-space:nowrap }
-.tag .in p.hint { margin-top:10px; font-size:12.5px; text-align:center }
 .how { margin:0 0 28px; word-break:keep-all }
 .how h3 { font-family:var(--serif); font-size:20px; margin:0 0 14px }
 .how-steps { margin:0 0 20px; padding:0; list-style:none; counter-reset:step; display:grid; gap:10px; font-size:15px; line-height:1.65 }
