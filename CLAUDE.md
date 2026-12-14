@@ -1,0 +1,33 @@
+# CLAUDE.md
+
+## 프로젝트 개요
+
+인스타·스레드 부계정 @ai.junklab의 작품 모음 사이트. 충남 체육교사가 AI·바이브코딩으로 만든 교사 도구와 딴짓 게임을 카드로 보여 주고, 바로 실행(웹)하거나 내려받게(Windows exe) 한다. 정적 사이트, GitHub Pages(`aijunklab/aijunklab.github.io`) 배포. 설계: `../docs/superpowers/specs/2026-12-14-ai-junklab-site-design.md`
+
+## 명령
+
+- `npm test` — `node --test "tests/*.test.mjs"` (Node 24는 폴더 인자를 파일로 읽어서 글롭을 쓴다)
+- `npm run build` — `works.json` → 홈 카드·`works/<slug>/` 상세 쪽·글꼴 링크 생성 + `src/hero*.js`를 esbuild로 묶어 `assets/hero.js` 생성. 작품이나 3D를 바꾸면 반드시 다시 돌리고 결과물까지 커밋한다(Pages는 빌드하지 않고 그대로 올린다).
+- `node tools/serve.mjs [포트=4173]` — 미리보기 서버.
+- 화면 캡처: `SHOOT='<JSON>' node ../haemin-catch/node_modules/electron/cli.js tools/shoot.cjs`. 옵션은 `tools/shoot.cjs` 맨 위 주석. 주소를 명령줄 인자로 주면 Electron 기본 실행기가 그 주소를 열어버려서 환경 변수로 넘긴다. 결과는 파일로 확인한다(main 출력이 콘솔에 안 보임).
+
+## 구조
+
+- `works.json`: 작품 목록의 유일한 출처. `lib/works.mjs`의 `validateWorks`가 검사하고 최신순으로 정렬한다. 검사에 실패하면 빌드는 아무 파일도 쓰지 않는다.
+- `lib/render.mjs`: 카드·상세·머리글·바닥글 HTML. 사용자 글은 전부 `escapeHtml`을 거친다. `index.html`/`404.html`의 머리글·바닥글은 이 함수들 출력을 붙여 넣은 것이라, 바꿀 땐 두 곳을 같이 고친다.
+- `lib/build.mjs`: `<!-- works:start -->`~`<!-- works:end -->` 사이를 카드로 갈아 끼우고, 없어진 작품의 `works/<slug>/` 폴더는 지운다. 명조 글꼴은 Google Fonts `text=` 부분 글꼴이라 제목에 새 글자가 생기면 빌드가 링크를 다시 계산한다.
+- `src/hero-scene.js`: 3D 모양(노트북+인형). 렌더러 없이 만들 수 있어 `tests/hero-scene.test.mjs`가 앞머리·정수리·앉은 높이·신발 높이·손 흔드는 팔 방향을 검사한다. `src/hero.js`: 렌더러·애니메이션·화면 라벨(works.json 최신 3개). 움직임 줄이기 설정이거나 WebGL이 없으면 `assets/hero-still.jpg`(흰 바탕으로 찍어 `mix-blend-mode:multiply`로 모눈이 비침)를 대신 보여 준다.
+- `assets/site.css`: 색은 맨 위 변수. 3D 화면 라벨 색(`src/hero.js`의 `KIND`)과 `tools/og.html`은 CSS 변수를 못 써서 hex를 직접 맞춘다.
+
+## 작품 추가
+
+1. `works.json`에 항목 추가(slug는 소문자-하이픈, date는 YYYY-MM, 다운로드는 size 필수).
+2. `assets/shots/<slug>.jpg` 캡처(1280px). 학생 이름은 가짜만. 투명 오버레이 게임은 실제 화면을 찍지 말고(바탕화면이 찍힘) 게임 HTML만 따로 띄워 찍는다(`tools/stub-offside.cjs` 참고).
+3. `tools/og.html?slug=<slug>`를 1200×630으로 찍어 `assets/og/<slug>.png`.
+4. `npm run build` 후 커밋.
+
+## 지킬 것
+
+- 실명·얼굴·실명 계정 URL을 공개 자료에 넣지 않는다. 신원은 "충남 체육교사"까지만.
+- 제목(헤드라인)에 마침표·쉼표를 쓰지 않는다.
+- exe는 GitHub Releases에 올리고 `works.json`의 url·size를 실제 값으로 바꾼다.
