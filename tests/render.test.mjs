@@ -58,3 +58,12 @@ test('명조 글꼴은 쓰는 글자만', () => {
   assert.match(u, /text=/)
   assert.equal(new URL(u).searchParams.get('text'), '만든 것')
 })
+test('설명창은 카드 밖 형제로 둔다 (분류로 카드를 숨겨도 열리게)', () => {
+  const h = renderCard(web)
+  assert.ok(h.indexOf('</article>') < h.indexOf('<dialog'))
+})
+test('상세 쪽은 사람이 열면 홈의 설명창 주소로 보낸다 (미리보기 이미지는 그대로)', () => {
+  const h = renderDetail(web)
+  assert.match(h, /location\.replace\('\/#seat-draft'\)/)
+  assert.match(h, /og:image/)
+})

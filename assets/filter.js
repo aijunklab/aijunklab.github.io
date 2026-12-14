@@ -5,6 +5,27 @@ for (const b of buttons) b.addEventListener('click', () => {
   for (const t of document.querySelectorAll('article.tag')) t.hidden = b.dataset.f !== 'all' && t.dataset.k !== b.dataset.f
 })
 
-// 작품 이름이나 화면을 누르면 설명창. Esc와 닫기 버튼은 dialog가 처리하고 바깥(배경)을 눌러도 닫는다
-for (const o of document.querySelectorAll('[data-open]')) o.addEventListener('click', () => document.getElementById(o.dataset.open).showModal())
-for (const d of document.querySelectorAll('dialog.sheet')) d.addEventListener('click', (ev) => { if (ev.target === d) d.close() })
+
+// 작품 설명창은 주소 #<slug> 와 맞물린다: 링크로 공유하면 바로 열리고 폰의 뒤로 가기로 닫힌다
+const sheets = document.querySelectorAll('dialog.sheet')
+let pushed = false // 이 페이지에서 눌러서 연 것인지(그럼 닫을 때 뒤로 가기로 주소를 되돌린다)
+function syncSheet() {
+  const want = document.getElementById('w-' + decodeURIComponent(location.hash.slice(1)))
+  for (const d of sheets) if (d.open && d !== want) d.close()
+  if (want?.matches('dialog.sheet') && !want.open) want.showModal()
+}
+for (const o of document.querySelectorAll('[data-open]')) o.addEventListener('click', () => {
+  pushed = true
+  location.hash = o.dataset.open.slice(2)
+})
+for (const d of sheets) {
+  d.addEventListener('click', (ev) => { if (ev.target === d) d.close() })
+  d.addEventListener('close', () => {
+    if (location.hash !== '#' + d.id.slice(2)) return
+    if (pushed) history.back()
+    else history.replaceState(null, '', location.pathname + location.search)
+    pushed = false
+  })
+}
+addEventListener('hashchange', syncSheet)
+syncSheet()

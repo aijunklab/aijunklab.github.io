@@ -20,8 +20,11 @@ app.whenReady().then(async () => {
     if (o.file) { const img = nativeImage.createFromPath(o.file); save(o.clip ? img.crop(o.clip) : img); return }
     const win = new BrowserWindow({ width: o.w ?? 1440, height: o.h ?? 900, show: false, useContentSize: true, webPreferences: { offscreen: !!o.offscreen, backgroundThrottling: false, partition: 'shoot', preload: o.preload && require('node:path').resolve(o.preload) } }) // 메모리 전용 저장소: 남의 저장 데이터가 섞이지 않게
     if (o.offscreen) win.webContents.setFrameRate(60)
-    await (o.url.startsWith('http') ? win.loadURL(o.url) : win.loadFile(require('node:path').resolve(o.url)))
+    // 페이지가 스스로 다른 주소로 옮겨 가면(location.replace) 첫 로드는 ERR_ABORTED로 끝난다
+    await (o.url.startsWith('http') ? win.loadURL(o.url) : win.loadFile(require('node:path').resolve(o.url))).catch((e) => { if (e.code !== 'ERR_ABORTED') throw e })
     if (o.js) { const r = await win.webContents.executeJavaScript(o.js); if (r !== undefined) fs.writeFileSync(o.out + '.js.txt', String(r)) }
+    // clickAt: {x,y} 를 진짜 마우스 입력으로 누른다
+    if (o.clickAt) { await new Promise((r) => setTimeout(r, o.clickDelay ?? 2500)); for (const type of ['mouseMove', 'mouseDown', 'mouseUp']) win.webContents.sendInputEvent({ type, x: o.clickAt.x, y: o.clickAt.y, button: 'left', clickCount: 1 }) }
     // clipSel: 그 요소가 차지한 영역만 찍는다
     if (o.clipSel) o.clip = await win.webContents.executeJavaScript(`(() => { const r = document.querySelector(${JSON.stringify(o.clipSel)}).getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width), height: Math.round(r.height) } })()`)
     await new Promise((r) => setTimeout(r, o.wait ?? 1500))

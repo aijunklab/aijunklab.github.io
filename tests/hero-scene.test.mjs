@@ -47,3 +47,7 @@ test('장면 루트에 노트북과 인형이 함께 들어 있다', () => {
   s.root.traverse((o) => { if (o === s.laptopBase) hasBase = true; if (o === s.seat) hasSeat = true })
   assert.ok(hasBase && hasSeat)
 })
+test('노트북 화면 면을 내보낸다 (눌러서 작품 열기)', () => {
+  const s = buildScene()
+  assert.equal(s.screen.geometry.type, 'PlaneGeometry')
+})

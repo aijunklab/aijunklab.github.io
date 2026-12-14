@@ -91,7 +91,7 @@ function buildLaptop(screen) {
   hinge.add(new THREE.Mesh(new THREE.BoxGeometry(W, 1.45, 0.06).translate(0, 0.725, 0), mat(C.laptop)))
   const scr = new THREE.Mesh(new THREE.PlaneGeometry(W, 1.45), screen ?? new THREE.MeshBasicMaterial({ color: C.shot }))
   scr.position.set(0, 0.725, 0.031); hinge.add(scr)
-  return { group: L, base }
+  return { group: L, base, screen: scr }
 }
 
 /** 노트북 + 인형 배치(확정 시안 v12와 같은 자리) */
@@ -102,5 +102,5 @@ export function buildScene({ logo, screen } = {}) {
   fig.root.position.set(0.62, BASE_H * LAPTOP_SCALE, 0.42); fig.root.rotation.y = -0.25; root.add(fig.root)
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.55).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#1c2f4a', transparent: true, opacity: 0.08, depthWrite: false }))
   shadow.position.set(0, 0.002, 0.02); root.add(shadow)
-  return { ...fig, figure: fig.root, root, laptopBase: laptop.base, laptopScale: LAPTOP_SCALE }
+  return { ...fig, figure: fig.root, root, screen: laptop.screen, laptopBase: laptop.base, laptopScale: LAPTOP_SCALE }
 }

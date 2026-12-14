@@ -49,7 +49,7 @@ function screenLabels(works) {
     tex.needsUpdate = true
   }
   draw(); document.fonts?.ready.then(draw)
-  return { material: new THREE.MeshBasicMaterial({ map: tex }), next() { i++; draw() } }
+  return { material: new THREE.MeshBasicMaterial({ map: tex }), next() { i++; draw() }, current: () => works[i % works.length]?.slug }
 }
 
 function webglOk() {
@@ -82,10 +82,24 @@ export async function startHero(host, still) {
   new ResizeObserver(resize).observe(host); resize()
 
   const REST = -0.28
-  let dragX = null, yaw = REST, vel = 0
-  host.addEventListener('pointerdown', (e) => { dragX = e.clientX; host.setPointerCapture(e.pointerId) })
-  host.addEventListener('pointermove', (e) => { if (dragX === null) return; vel = (e.clientX - dragX) * 0.01; yaw += vel; dragX = e.clientX })
-  host.addEventListener('pointerup', () => { dragX = null })
+  // 노트북 화면을 누르면(끌지 않고) 지금 떠 있는 작품의 설명창을 연다
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2()
+  const onScreen = (e) => {
+    const r = renderer.domElement.getBoundingClientRect()
+    ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1)
+    ray.setFromCamera(ndc, cam)
+    return ray.intersectObjects([s.screen, s.figure], true)[0]?.object === s.screen
+  }
+  let dragX = null, downX = 0, downY = 0, yaw = REST, vel = 0
+  host.addEventListener('pointerdown', (e) => { dragX = downX = e.clientX; downY = e.clientY; host.setPointerCapture(e.pointerId) })
+  host.addEventListener('pointermove', (e) => {
+    if (dragX === null) { host.style.cursor = onScreen(e) ? 'pointer' : ''; return }
+    vel = (e.clientX - dragX) * 0.01; yaw += vel; dragX = e.clientX
+  })
+  host.addEventListener('pointerup', (e) => {
+    dragX = null
+    if (Math.hypot(e.clientX - downX, e.clientY - downY) < 6 && onScreen(e)) document.querySelector(`[data-open="w-${labels.current()}"]`)?.click()
+  })
 
   // 화면 밖이거나 탭이 숨겨지면 그리지 않는다(휴대폰 배터리)
   let visible = true, raf = 0
