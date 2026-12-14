@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<!-- 링크 미리보기(1200×630) 그림 틀. tools/shoot.cjs로 og.html?slug=<작품> 을 찍는다 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700&display=block">
+<style>
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden }
+  body { font-family: 'Pretendard Variable', Pretendard, sans-serif; color: #1c2f4a; display: grid; place-items: center;
+    background-color: #f0f5ee;
+    background-image: linear-gradient(#c6d8c3 1px, transparent 1px), linear-gradient(90deg, #c6d8c3 1px, transparent 1px),
+      linear-gradient(#e1ebde 1px, transparent 1px), linear-gradient(90deg, #e1ebde 1px, transparent 1px);
+    background-size: 110px 110px, 110px 110px, 22px 22px, 22px 22px }
+  .tag { width: 1040px; height: 500px; background: #fffefa; display: grid; grid-template-columns: 560px 1fr; box-shadow: 0 2px 0 rgba(28,47,74,.08) }
+  .tag::before { content: ''; grid-column: 1 / -1; height: 14px; background: var(--strip) }
+  .tag { grid-template-rows: 14px 1fr }
+  img { width: 520px; height: 446px; object-fit: cover; margin: 20px; background: #e3ece1 }
+  .meta { padding: 40px 40px 34px 20px; display: flex; flex-direction: column }
+  .kind { font-size: 24px; color: #56657a }
+  h1 { font-family: 'Noto Serif KR', serif; font-size: 72px; line-height: 1.15; margin: 18px 0 20px; word-break: keep-all }
+  p { font-size: 28px; line-height: 1.5; color: #56657a; margin: 0; word-break: keep-all }
+  .brand { margin-top: auto; align-self: flex-end; font-weight: 700; font-size: 26px }
+</style>
+</head>
+<body>
+<article class="tag"><img alt=""><div class="meta"><span class="kind"></span><h1></h1><p></p><span class="brand">ai.junklab</span></div></article>
+<script>
+  const KIND = { tool: ['교사 도구', '#2f5d8a'], play: ['딴짓', '#c8622a'] }
+  const slug = new URLSearchParams(location.search).get('slug')
+  fetch('/works.json').then((r) => r.json()).then((list) => {
+    const w = list.find((x) => x.slug === slug)
+    const [kind, strip] = KIND[w.kind]
+    document.querySelector('.tag').style.setProperty('--strip', strip)
+    document.querySelector('img').src = '/' + w.shot
+    document.querySelector('.kind').textContent = kind
+    document.querySelector('h1').textContent = w.name
+    document.querySelector('p').textContent = w.line
+  })
+</script>
+</body>
+</html>

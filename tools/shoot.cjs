@@ -8,6 +8,7 @@ const fs = require('node:fs')
 
 const o = JSON.parse(process.env.SHOOT || '{}')
 app.commandLine.appendSwitch('force-device-scale-factor', '1')
+if (o.reducedMotion) app.commandLine.appendSwitch('force-prefers-reduced-motion')
 
 function save(img) {
   const resized = o.out.endsWith('.jpg') && img.getSize().width > 1280 ? img.resize({ width: 1280, quality: 'best' }) : img
@@ -21,6 +22,8 @@ app.whenReady().then(async () => {
     if (o.offscreen) win.webContents.setFrameRate(60)
     await (o.url.startsWith('http') ? win.loadURL(o.url) : win.loadFile(require('node:path').resolve(o.url)))
     if (o.js) await win.webContents.executeJavaScript(o.js)
+    // clipSel: 그 요소가 차지한 영역만 찍는다
+    if (o.clipSel) o.clip = await win.webContents.executeJavaScript(`(() => { const r = document.querySelector(${JSON.stringify(o.clipSel)}).getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width), height: Math.round(r.height) } })()`)
     await new Promise((r) => setTimeout(r, o.wait ?? 1500))
     save(await win.webContents.capturePage(o.clip))
   } catch (e) { fs.writeFileSync(o.out + '.err', String((e && e.stack) || e)); process.exitCode = 1 } finally { app.quit() }
