@@ -67,3 +67,13 @@ test('상세 쪽은 사람이 열면 홈의 설명창 주소로 보낸다 (미�
   assert.match(h, /location\.replace\('\/#seat-draft'\)/)
   assert.match(h, /og:image/)
 })
+const game = { ...dl, howto: { hotkey: 'Ctrl + Shift + F', steps: ['창이 뜨지 않아요', '알림이 뜨면 준비 끝'], keys: [['Space', '깃발 들기']], tips: ['다른 창을 누르면 사라져요'] } }
+test('게임 방법: 설명창에 시작 단계와 키 표와 팁', () => {
+  const h = renderCard(game)
+  assert.match(h, /게임 방법/)
+  assert.match(h, /<ol class="how-steps">\s*<li>창이 뜨지 않아요<\/li>/)
+  assert.match(h, /<kbd>Space<\/kbd>/)
+  assert.match(h, /다른 창을 누르면 사라져요/)
+})
+test('게임 방법: 카드 버튼 아래 단축키 안내', () => assert.match(renderCard(game), /class="hint">받은 뒤 <kbd>Ctrl \+ Shift \+ F<\/kbd>로 시작/))
+test('게임 방법이 없으면 섹션도 없음', () => assert.doesNotMatch(renderCard(web), /게임 방법|class="hint"/))

@@ -137,3 +137,19 @@ h1, h2, .soon { text-shadow:var(--halo) }
   .sheet .s-in > h2 { font-size:28px }
   .s-acts .act { flex:1 }
 }
+
+/* 게임 방법 */
+kbd { font-family:inherit; font-size:.86em; font-weight:700; color:var(--ink); padding:2px 7px; background:var(--label); box-shadow:inset 0 0 0 1px rgba(28,47,74,.28), 0 1px 0 rgba(28,47,74,.28); white-space:nowrap }
+.tag .in p.hint { margin-top:10px; font-size:12.5px; text-align:center }
+.how { margin:0 0 28px; word-break:keep-all }
+.how h3 { font-family:var(--serif); font-size:20px; margin:0 0 14px }
+.how-steps { margin:0 0 20px; padding:0; list-style:none; counter-reset:step; display:grid; gap:10px; font-size:15px; line-height:1.65 }
+.how-steps li { counter-increment:step; display:grid; grid-template-columns:28px 1fr }
+.how-steps li::before { content:counter(step); width:22px; height:22px; margin-top:2px; display:grid; place-items:center; font-size:12px; font-weight:700; color:var(--label); background:var(--ink) }
+.keys { width:100%; border-collapse:collapse; font-size:14.5px; margin-bottom:16px }
+.keys th, .keys td { padding:9px 0; border-top:1px solid var(--grid-fine); text-align:left; vertical-align:top }
+.keys tr:last-child th, .keys tr:last-child td { border-bottom:1px solid var(--grid-fine) }
+.keys th { width:190px; font-weight:400; padding-right:12px }
+.tips { margin:0; padding-left:18px; font-size:13.5px; line-height:1.7; color:var(--soft) }
+.tips li + li { margin-top:4px }
+@media (max-width:600px) { .keys th { width:auto } .keys tr { display:grid; gap:4px; padding:9px 0; border-top:1px solid var(--grid-fine) } .keys th, .keys td { padding:0; border:0 } }

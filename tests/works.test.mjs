@@ -33,3 +33,10 @@ test('실제 works.json이 통과한다', () => {
 test('문구에 쉼표가 있으면 거부 (AI 같은 말투 방지)', () => {
   for (const f of ['name', 'line', 'problem', 'attempt', 'result']) assert.throws(() => validateWorks([w({ [f]: '가나, 다라' })]), new RegExp(`${f}.*쉼표`))
 })
+const howto = { hotkey: 'Ctrl + Shift + F', steps: ['실행'], keys: [['Space', '깃발']], tips: ['팁'] }
+test('howto는 선택이고 있으면 모양을 검사한다', () => {
+  assert.doesNotThrow(() => validateWorks([w({ howto })]))
+  assert.throws(() => validateWorks([w({ howto: { ...howto, hotkey: '' } })]), /howto/)
+  assert.throws(() => validateWorks([w({ howto: { ...howto, keys: [['Space']] } })]), /howto/)
+  assert.throws(() => validateWorks([w({ howto: { ...howto, steps: ['가, 나'] } })]), /쉼표/)
+})
