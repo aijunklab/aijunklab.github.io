@@ -1,0 +1,112 @@
+// 첫 화면 3D: 렌더러·카메라·끌어서 돌리기·애니메이션. 모양은 hero-scene.js.
+// WebGL이 없거나 움직임 줄이기 설정이면 같은 구도의 정지 그림(.hero-still)으로 대신한다.
+import * as THREE from 'three'
+import { buildScene } from './hero-scene.js'
+
+const KIND = { tool: ['교사 도구', '#2f5d8a'], play: ['딴짓', '#c8622a'] }
+
+function decalMesh(canvas, w, h) {
+  const tex = new THREE.CanvasTexture(canvas); tex.colorSpace = THREE.SRGBColorSpace
+  return { mesh: new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false })), tex }
+}
+
+/** 미즈노 로고(검은 그림)를 원하는 색의 투명 스티커로 */
+function mizuno(color, w) {
+  const c = document.createElement('canvas'); c.width = 460; c.height = 275
+  const { mesh, tex } = decalMesh(c, w, (w * 275) / 460)
+  const img = new Image()
+  img.onload = () => {
+    const g = c.getContext('2d'); g.drawImage(img, 20, 100, 460, 275, 0, 0, 460, 275)
+    const d = g.getImageData(0, 0, 460, 275), [r, gr, b] = new THREE.Color(color).toArray().map((v) => Math.round(v * 255))
+    for (let i = 0; i < d.data.length; i += 4) { d.data[i + 3] = (d.data[i + 3] * (255 - d.data[i])) / 255; d.data[i] = r; d.data[i + 1] = gr; d.data[i + 2] = b }
+    g.putImageData(d, 0, 0); tex.needsUpdate = true
+  }
+  img.src = '/assets/brand/mizuno.gif'
+  return mesh
+}
+
+/** 노트북 화면: 작품 라벨 한 장이 화면 전체. 몇 초마다 다음 작품으로 */
+function screenLabels(works) {
+  const c = document.createElement('canvas'); c.width = 1280; c.height = 800
+  const g = c.getContext('2d'), tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace
+  const shots = works.map((w) => { const im = new Image(); im.onload = () => draw(); im.src = '/' + w.shot; return im })
+  let i = 0
+  function draw() {
+    if (!works.length) return
+    const w = works[i % works.length], shot = shots[i % works.length], [kind, strip] = KIND[w.kind]
+    g.fillStyle = '#fffefa'; g.fillRect(0, 0, 1280, 800)
+    g.fillStyle = strip; g.fillRect(0, 0, 1280, 22)
+    g.fillStyle = '#e3ece1'; g.fillRect(64, 70, 1152, 460)
+    if (shot.complete && shot.naturalWidth) {
+      const s = Math.max(1152 / shot.naturalWidth, 460 / shot.naturalHeight), sw = 1152 / s, sh = 460 / s
+      g.drawImage(shot, (shot.naturalWidth - sw) / 2, (shot.naturalHeight - sh) / 2, sw, sh, 64, 70, 1152, 460)
+    }
+    g.textBaseline = 'alphabetic'; g.textAlign = 'left'
+    g.fillStyle = '#56657a'; g.font = '500 30px Pretendard, sans-serif'; g.fillText(kind, 68, 598)
+    g.fillStyle = '#1c2f4a'; g.font = '700 72px Pretendard, sans-serif'; g.fillText(w.name, 64, 680)
+    g.fillStyle = '#56657a'; g.font = '400 34px Pretendard, sans-serif'; g.fillText(w.line, 66, 738)
+    g.fillStyle = '#1c2f4a'; g.font = '700 30px Pretendard, sans-serif'; g.textAlign = 'right'; g.fillText('ai.junklab', 1216, 738)
+    tex.needsUpdate = true
+  }
+  draw(); document.fonts?.ready.then(draw)
+  return { material: new THREE.MeshBasicMaterial({ map: tex }), next() { i++; draw() } }
+}
+
+function webglOk() {
+  try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')) } catch { return false }
+}
+
+export async function startHero(host, still) {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (reduced || !webglOk()) { still.hidden = false; return }
+
+  const works = await fetch('/works.json').then((r) => r.json()).then((l) => l.sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3)).catch(() => [])
+  const labels = screenLabels(works)
+  const scene = new THREE.Scene()
+  scene.add(new THREE.HemisphereLight('#ffffff', '#c6d8c3', 1.8))
+  const sun = new THREE.DirectionalLight('#ffffff', 1.5); sun.position.set(2.5, 4, 3.5); scene.add(sun)
+  const s = buildScene({ logo: mizuno, screen: labels.material })
+  const pivot = new THREE.Group(); pivot.add(s.root); scene.add(pivot)
+
+  let renderer
+  try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }) } catch { still.hidden = false; return }
+  host.prepend(renderer.domElement)
+  const cam = new THREE.PerspectiveCamera(24, 1, 0.1, 50)
+  const resize = () => {
+    const w = host.clientWidth, h = host.clientHeight, asp = w / h
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75)); renderer.setSize(w, h); cam.aspect = asp
+    // 세로로 긴 휴대폰에서도 노트북 양끝이 잘리지 않게 시야를 넓힌다
+    cam.fov = asp < 1.3 ? (24 * 1.3) / Math.max(0.55, asp) : 24
+    cam.position.set(0, 1.45, 5.4); cam.lookAt(0, 0.55, 0); cam.updateProjectionMatrix()
+  }
+  new ResizeObserver(resize).observe(host); resize()
+
+  const REST = -0.28
+  let dragX = null, yaw = REST, vel = 0
+  host.addEventListener('pointerdown', (e) => { dragX = e.clientX; host.setPointerCapture(e.pointerId) })
+  host.addEventListener('pointermove', (e) => { if (dragX === null) return; vel = (e.clientX - dragX) * 0.01; yaw += vel; dragX = e.clientX })
+  host.addEventListener('pointerup', () => { dragX = null })
+
+  // 화면 밖이거나 탭이 숨겨지면 그리지 않는다(휴대폰 배터리)
+  let visible = true, raf = 0
+  const t0 = performance.now()
+  const frame = (now) => {
+    raf = 0
+    const t = (now - t0) / 1000
+    if (dragX === null) { vel *= 0.92; yaw += vel; yaw += (REST - yaw) * 0.02 }
+    pivot.rotation.y = yaw
+    s.torso.position.y = Math.sin(t * 1.8) * 0.004
+    s.head.rotation.z = Math.sin(t * 1.1) * 0.06
+    s.waveArm.rotation.z = t % 6 < 2 ? Math.sin(t * 7) * 0.25 : 0 // 6초마다 2초 손 흔들기
+    renderer.render(scene, cam)
+    if (visible && !document.hidden) raf = requestAnimationFrame(frame)
+  }
+  const wake = () => { if (!raf && visible && !document.hidden) raf = requestAnimationFrame(frame) }
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; wake() }).observe(host)
+  document.addEventListener('visibilitychange', wake)
+  setInterval(() => { if (visible && !document.hidden) labels.next() }, 3500)
+  wake()
+}
+
+const host = document.getElementById('stage')
+if (host) startHero(host, host.querySelector('.hero-still'))

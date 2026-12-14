@@ -1,0 +1,106 @@
+// 첫 화면 3D 장면의 모양만 만든다(렌더러·DOM 없음 → node 테스트 가능).
+// 인형은 체력단련 앱 ExerciseFigure의 둥근 2.5등신을 바탕으로, 관절 이음매 없이 관(tube)으로 팔다리를 이었다.
+import * as THREE from 'three'
+
+export const C = { body: '#f0782a', zip: '#1b1f24', skin: '#f2cfb0', cheek: '#f29a8f', eye: '#1b1f24', hair: '#2e231d', pants: '#1f2226', shoe: '#1f2226', laptop: '#c9cdd3', keys: '#2a2f36', pad: '#bcc1c8', keyLine: '#3a414a', shot: '#e3ece1' }
+export const BASE_H = 0.14 // 거대한 노트북 본체 두께 = 인형이 앉는 높이
+export const LAPTOP_SCALE = 0.8
+
+const mat = (c) => new THREE.MeshLambertMaterial({ color: c })
+const ball = (r, c) => new THREE.Mesh(new THREE.SphereGeometry(r, 24, 16), mat(c))
+const V = (x, y, z) => new THREE.Vector3(x, y, z)
+const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
+const mix = (a, b, t) => a + (b - a) * t
+
+/** 관 + 시작점 둥근 공(어깨·엉덩이) + 끝 공(손). 그룹 하나로 돌려준다 */
+function limb(pts, r, c, end) {
+  const g = new THREE.Group()
+  g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 32, r, 14, false), mat(c)))
+  const cap = ball(r, c); cap.position.copy(pts[0]); g.add(cap)
+  if (end) { end.position.copy(pts[pts.length - 1]); g.add(end) }
+  return g
+}
+
+// 내린 쉐도우펌: 앞머리를 눈썹까지 덮어 내림 (머리 시안 3번)
+export const HAIR_DOWN = { front: (a) => 0.13 + 0.035 * Math.abs(Math.sin(a * 6.5)), sweep: 0.3, n: 24, groove: 0.004, wave: 0.005, vol: 0.03, part: 0.7 }
+
+/** 머리 껍데기 한 장을 조각한다. front(a) = 앞머리 끝선 높이(단위 구 기준 y), a = 정면 0 기준 각도.
+ *  머리카락이 없는 곳의 정점은 머리 속(.235)으로 밀어 넣어 보이지 않게 한다 */
+export function buildHairShell(o, seg = [96, 72]) {
+  const g = new THREE.SphereGeometry(1, seg[0], seg[1]), p = g.attributes.position, d = new THREE.Vector3()
+  for (let i = 0; i < p.count; i++) {
+    d.fromBufferAttribute(p, i)
+    const a = Math.atan2(d.x, d.z), y = d.y, aa = Math.abs(a)
+    const line = mix(mix(o.front(a), -0.12, sstep(0.95, 1.6, aa)), -0.5, sstep(2.0, 2.6, aa))
+    const cover = sstep(line - 0.035, line + 0.012, y)
+    // 결: 정수리에서 아래로 흐르다 앞에서는 옆으로 쓸리는 줄무늬 + 큰 웨이브
+    const u = a + o.sweep * (1 - y) * sstep(1.4, 0.3, aa)
+    let R = 0.282 + o.vol * Math.max(0, y) ** 2
+    R += o.groove * Math.sin(u * o.n) * sstep(-0.6, 0.1, y)
+    R += o.wave * Math.sin(y * 8 + u * 2.2)
+    R -= 0.016 * Math.exp(-(((a - o.part) / 0.07) ** 2)) * sstep(0.25, 0.75, y)
+    R -= 0.02 * (1 - sstep(line, line + 0.12, y)) * (1 - sstep(0.9, 1.4, aa)) // 앞머리 끝은 살짝 안으로 말림
+    const r = mix(0.235, R, cover)
+    p.setXYZ(i, d.x * r, d.y * r, d.z * r)
+  }
+  g.computeVertexNormals()
+  return new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: C.hair, roughness: 0.62, metalness: 0 }))
+}
+
+/** 노트북 앞 모서리에 걸터앉은 인형. 원점 = 엉덩이 아래(노트북 윗면). logo(color, width)는 미즈노 스티커(없으면 생략) */
+function buildFigure(logo) {
+  const root = new THREE.Group()
+  const seat = ball(0.19, C.pants); seat.scale.set(1.05, 0.55, 0.95); seat.position.y = 0.1; root.add(seat)
+  // 허벅지는 앞으로, 정강이는 모서리 밖으로 내려 발목을 살짝 꼰다
+  root.add(limb([V(0.09, 0.1, 0.02), V(0.11, 0.11, 0.2), V(0.1, 0.06, 0.33), V(0.03, -0.03, 0.42)], 0.088, C.pants))
+  root.add(limb([V(-0.09, 0.1, 0.02), V(-0.11, 0.11, 0.2), V(-0.08, 0.04, 0.34), V(-0.01, -0.045, 0.4)], 0.088, C.pants))
+  const shoes = [[0.02, -0.045, 0.47, -0.35], [-0.02, -0.055, 0.45, 0.35]].map(([x, y, z, ry]) => {
+    const s = ball(0.085, C.shoe); s.scale.set(0.95, 0.62, 1.4); s.position.set(x, y, z); s.rotation.y = ry; root.add(s); return s
+  })
+
+  const torso = new THREE.Group(); root.add(torso)
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.175, 0.16, 8, 20), mat(C.body)); body.scale.set(1, 1, 0.86); body.position.y = 0.37; torso.add(body)
+  const zip = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.22, 0.008), mat(C.zip)); zip.position.set(0, 0.37, 0.151); torso.add(zip)
+  const chest = logo?.(C.zip, 0.1)
+  if (chest) { chest.position.set(0.074, 0.445, 0.139); chest.rotation.y = 0.45; torso.add(chest) }
+
+  // 바깥쪽(+x, 인형의 왼팔)으로 손을 흔들어 노트북 화면을 가리지 않는다. 오른손은 무릎 위
+  const waveArm = new THREE.Group(); waveArm.position.set(0.155, 0.5, 0); torso.add(waveArm)
+  waveArm.add(limb([V(0, 0, 0), V(0.11, 0.03, 0.02), V(0.18, 0.14, 0.05), V(0.2, 0.27, 0.07)], 0.056, C.body, ball(0.062, C.skin)))
+  const restArm = new THREE.Group(); restArm.position.set(-0.155, 0.5, 0); torso.add(restArm)
+  restArm.add(limb([V(0, 0, 0), V(-0.07, -0.1, 0.04), V(-0.05, -0.22, 0.14), V(0.02, -0.3, 0.22)], 0.056, C.body, ball(0.062, C.skin)))
+
+  const head = new THREE.Group(); head.position.y = 0.78; torso.add(head)
+  head.add(ball(0.26, C.skin), buildHairShell(HAIR_DOWN))
+  for (const s of [1, -1]) {
+    const e = ball(0.032, C.eye); e.scale.set(1, 1.15, 0.6); e.position.set(s * 0.09, -0.02, 0.245)
+    const k = ball(0.045, C.cheek); k.scale.set(1, 0.6, 0.3); k.position.set(s * 0.15, -0.085, 0.212)
+    head.add(e, k)
+  }
+  return { root, torso, head, seat, shoes, waveArm, restArm }
+}
+
+/** 거대한 노트북. screen = 화면 재질(텍스처가 없으면 단색) */
+function buildLaptop(screen) {
+  const L = new THREE.Group(), W = 2.3, D = 1.45
+  const base = new THREE.Mesh(new THREE.BoxGeometry(W, BASE_H, D), mat(C.laptop)); base.position.y = BASE_H / 2; L.add(base)
+  const keys = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.008, 0.62), mat(C.keys)); keys.position.set(0, BASE_H + 0.002, -0.28); L.add(keys)
+  for (let r = 0; r < 5; r++) { const ln = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.004, 0.012), mat(C.keyLine)); ln.position.set(0, BASE_H + 0.008, -0.55 + r * 0.125); L.add(ln) }
+  const pad = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.004, 0.4), mat(C.pad)); pad.position.set(0.35, BASE_H + 0.001, 0.37); L.add(pad)
+  const hinge = new THREE.Group(); hinge.position.set(0, BASE_H, -D / 2); hinge.rotation.x = -0.24; L.add(hinge)
+  hinge.add(new THREE.Mesh(new THREE.BoxGeometry(W, 1.45, 0.06).translate(0, 0.725, 0), mat(C.laptop)))
+  const scr = new THREE.Mesh(new THREE.PlaneGeometry(W, 1.45), screen ?? new THREE.MeshBasicMaterial({ color: C.shot }))
+  scr.position.set(0, 0.725, 0.031); hinge.add(scr)
+  return { group: L, base }
+}
+
+/** 노트북 + 인형 배치(확정 시안 v12와 같은 자리) */
+export function buildScene({ logo, screen } = {}) {
+  const root = new THREE.Group()
+  const laptop = buildLaptop(screen); laptop.group.scale.setScalar(LAPTOP_SCALE); root.add(laptop.group)
+  const fig = buildFigure(logo)
+  fig.root.position.set(0.62, BASE_H * LAPTOP_SCALE, 0.42); fig.root.rotation.y = -0.25; root.add(fig.root)
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.55).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#1c2f4a', transparent: true, opacity: 0.08, depthWrite: false }))
+  shadow.position.set(0, 0.002, 0.02); root.add(shadow)
+  return { ...fig, figure: fig.root, root, laptopBase: laptop.base, laptopScale: LAPTOP_SCALE }
+}
