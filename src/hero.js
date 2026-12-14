@@ -10,18 +10,13 @@ function decalMesh(canvas, w, h) {
   return { mesh: new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false })), tex }
 }
 
-/** 미즈노 로고(검은 그림)를 원하는 색의 투명 스티커로 */
-function mizuno(color, w) {
-  const c = document.createElement('canvas'); c.width = 460; c.height = 275
-  const { mesh, tex } = decalMesh(c, w, (w * 275) / 460)
+/** 가슴에 붙인 ai.junklab 로고 스티커(흰 테두리째 그대로) */
+function badge(_color, w) {
+  const c = document.createElement('canvas'); c.width = 440; c.height = 352
+  const { mesh, tex } = decalMesh(c, w, (w * 352) / 440)
   const img = new Image()
-  img.onload = () => {
-    const g = c.getContext('2d'); g.drawImage(img, 20, 100, 460, 275, 0, 0, 460, 275)
-    const d = g.getImageData(0, 0, 460, 275), [r, gr, b] = new THREE.Color(color).toArray().map((v) => Math.round(v * 255))
-    for (let i = 0; i < d.data.length; i += 4) { d.data[i + 3] = (d.data[i + 3] * (255 - d.data[i])) / 255; d.data[i] = r; d.data[i + 1] = gr; d.data[i + 2] = b }
-    g.putImageData(d, 0, 0); tex.needsUpdate = true
-  }
-  img.src = '/assets/brand/mizuno.gif'
+  img.onload = () => { c.getContext('2d').drawImage(img, 0, 0, 440, 352); tex.needsUpdate = true }
+  img.src = '/assets/brand/logo.png'
   return mesh
 }
 
@@ -65,7 +60,7 @@ export async function startHero(host) {
   const scene = new THREE.Scene()
   scene.add(new THREE.HemisphereLight('#ffffff', '#c6d8c3', 1.8))
   const sun = new THREE.DirectionalLight('#ffffff', 1.5); sun.position.set(2.5, 4, 3.5); scene.add(sun)
-  const s = buildScene({ logo: mizuno, screen: labels.material })
+  const s = buildScene({ logo: badge, screen: labels.material })
   const pivot = new THREE.Group(); pivot.add(s.root); scene.add(pivot)
 
   let renderer

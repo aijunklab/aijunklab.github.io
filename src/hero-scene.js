@@ -47,7 +47,7 @@ export function buildHairShell(o, seg = [96, 72]) {
   return new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: C.hair, roughness: 0.62, metalness: 0 }))
 }
 
-/** 노트북 앞 모서리에 걸터앉은 인형. 원점 = 엉덩이 아래(노트북 윗면). logo(color, width)는 미즈노 스티커(없으면 생략) */
+/** 노트북 앞 모서리에 걸터앉은 인형. 원점 = 엉덩이 아래(노트북 윗면). logo(color, width)는 가슴 로고 스티커(없으면 생략) */
 function buildFigure(logo) {
   const root = new THREE.Group()
   const seat = ball(0.19, C.pants); seat.scale.set(1.05, 0.55, 0.95); seat.position.y = 0.1; root.add(seat)
@@ -61,7 +61,7 @@ function buildFigure(logo) {
   const torso = new THREE.Group(); root.add(torso)
   const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.175, 0.16, 8, 20), mat(C.body)); body.scale.set(1, 1, 0.86); body.position.y = 0.37; torso.add(body)
   const zip = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.22, 0.008), mat(C.zip)); zip.position.set(0, 0.37, 0.151); torso.add(zip)
-  const chest = logo?.(C.zip, 0.1)
+  const chest = logo?.(C.zip, 0.11)
   if (chest) { chest.position.set(0.074, 0.445, 0.139); chest.rotation.y = 0.45; torso.add(chest) }
 
   // 바깥쪽(+x, 인형의 왼팔)으로 손을 흔들어 노트북 화면을 가리지 않는다. 오른손은 무릎 위

@@ -55,6 +55,7 @@ test('메타 속성 안의 따옴표 이스케이프', () => assert.match(render
 test('월 표기', () => assert.equal(formatMonth('2026-12'), '2026년 12월'))
 test('명조 글꼴은 쓰는 글자만', () => {
   const u = serifFontHref('만든 것 만든')
+  assert.match(u, /family=Black\+Han\+Sans/)
   assert.match(u, /text=/)
   assert.equal(new URL(u).searchParams.get('text'), '만든 것')
 })
