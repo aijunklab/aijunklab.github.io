@@ -1,0 +1,61 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdtempSync, writeFileSync, readFileSync, existsSync, mkdirSync, copyFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { tmpdir } from 'node:os'
+import { build } from '../lib/build.mjs'
+
+const SHELL = `<!DOCTYPE html><html><head><link id="serif-font" rel="stylesheet" href=""></head><body>
+<h1>체육교사의 연구 노트</h1>
+<div class="grid">
+<!-- works:start -->
+<!-- works:end -->
+</div></body></html>`
+
+function site(shell = SHELL) {
+  const root = mkdtempSync(join(tmpdir(), 'junklab-'))
+  writeFileSync(join(root, 'index.html'), shell)
+  writeFileSync(join(root, '404.html'), '<html><head><link id="serif-font" rel="stylesheet" href=""></head><body>찾는 페이지가 없어요</body></html>')
+  copyFileSync(new URL('../works.json', import.meta.url), join(root, 'works.json'))
+  return root
+}
+
+test('카드 영역을 채우고 상세 페이지를 쓴다', () => {
+  const root = site()
+  const r = build(root)
+  assert.equal(r.cards, 3)
+  assert.ok(existsSync(join(root, 'works/seat-draft/index.html')))
+  assert.equal(readFileSync(join(root, 'index.html'), 'utf8').match(/<article /g).length, 3)
+})
+test('두 번 돌려도 같은 결과', () => {
+  const root = site()
+  build(root)
+  const first = readFileSync(join(root, 'index.html'), 'utf8')
+  build(root)
+  assert.equal(readFileSync(join(root, 'index.html'), 'utf8'), first)
+})
+test('표식이 없으면 멈춘다', () => {
+  assert.throws(() => build(site('<html><body>no markers</body></html>')), /works:start/)
+})
+test('목록에서 빠진 작품 폴더는 지운다', () => {
+  const root = site()
+  mkdirSync(join(root, 'works/old-thing'), { recursive: true })
+  writeFileSync(join(root, 'works/old-thing/index.html'), 'x')
+  build(root)
+  assert.equal(existsSync(join(root, 'works/old-thing')), false)
+})
+test('검증 실패면 아무 파일도 바꾸지 않는다', () => {
+  const root = site()
+  writeFileSync(join(root, 'works.json'), JSON.stringify([{ slug: 'x' }]))
+  assert.throws(() => build(root))
+  assert.equal(readFileSync(join(root, 'index.html'), 'utf8'), SHELL)
+  assert.equal(existsSync(join(root, 'works')), false)
+})
+test('명조 글꼴 주소에 제목과 작품 이름 글자가 들어간다', () => {
+  const root = site()
+  build(root)
+  const href = readFileSync(join(root, 'index.html'), 'utf8').match(/id="serif-font" rel="stylesheet" href="([^"]*)"/)[1]
+  const text = new URL(href.replace(/&amp;/g, '&')).searchParams.get('text')
+  for (const ch of '체육교사옾드래프트없') assert.ok(text.includes(ch), ch)
+  assert.match(readFileSync(join(root, 'works/pizza-catch/index.html'), 'utf8'), /id="serif-font" rel="stylesheet" href="https:/)
+})
