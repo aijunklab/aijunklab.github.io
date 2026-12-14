@@ -87,3 +87,10 @@ test('설명창: 업데이트 기록은 최신순으로 날짜와 함께', () =>
   assert.match(html, /업데이트 기록[\s\S]*2026\.12\.14[\s\S]*버그 수정[\s\S]*2026\.12\.01/)
   assert.doesNotMatch(renderCard(web), /업데이트 기록/)
 })
+test('demo 작품: 둘러보기 버튼과 배포 계획 없음 안내', () => {
+  const html = renderCard({ ...web, run: { type: 'demo', url: 'https://aijunklab.github.io/demo/fitness/' } })
+  assert.match(html, />둘러보기</)
+  assert.match(html, /가짜 데이터로 둘러보는 데모/)
+  assert.match(html, /배포 계획 없음/)
+  assert.doesNotMatch(html, /바로 실행|내려받기/)
+})

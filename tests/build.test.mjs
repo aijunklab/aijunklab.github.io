@@ -23,9 +23,9 @@ function site(shell = SHELL) {
 test('카드 영역을 채우고 상세 페이지를 쓴다', () => {
   const root = site()
   const r = build(root)
-  assert.equal(r.cards, 3)
+  assert.equal(r.cards, 4)
   assert.ok(existsSync(join(root, 'works/seat-draft/index.html')))
-  assert.equal(readFileSync(join(root, 'index.html'), 'utf8').match(/<article /g).length, 3)
+  assert.equal(readFileSync(join(root, 'index.html'), 'utf8').match(/<article /g).length, 4)
 })
 test('두 번 돌려도 같은 결과', () => {
   const root = site()

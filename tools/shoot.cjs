@@ -20,6 +20,7 @@ app.whenReady().then(async () => {
     if (o.file) { const img = nativeImage.createFromPath(o.file); save(o.clip ? img.crop(o.clip) : img); return }
     const win = new BrowserWindow({ width: o.w ?? 1440, height: o.h ?? 900, show: false, useContentSize: true, webPreferences: { offscreen: !!o.offscreen, backgroundThrottling: false, partition: 'shoot', preload: o.preload && require('node:path').resolve(o.preload) } }) // 메모리 전용 저장소: 남의 저장 데이터가 섞이지 않게
     if (o.offscreen) win.webContents.setFrameRate(60)
+    if (o.console) { const log = []; win.webContents.on('console-message', (e, level, message) => log.push(String(e.level ?? level) + ' ' + String(e.message ?? message).slice(0, 300))); app.on('before-quit', () => fs.writeFileSync(o.out + '.console.txt', log.join('\n'))) }
     // 페이지가 스스로 다른 주소로 옮겨 가면(location.replace) 첫 로드는 ERR_ABORTED로 끝난다
     await (o.url.startsWith('http') ? win.loadURL(o.url) : win.loadFile(require('node:path').resolve(o.url))).catch((e) => { if (e.code !== 'ERR_ABORTED') throw e })
     if (o.js) { const r = await win.webContents.executeJavaScript(o.js); if (r !== undefined) fs.writeFileSync(o.out + '.js.txt', String(r)) }

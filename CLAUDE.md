@@ -19,6 +19,7 @@
 - `src/hero.js` 상호작용: 노트북 화면 클릭 → 그 작품 설명창, 캐릭터 클릭 → 깡충, 고개는 마우스를 따라봄. 정지 그림이 먼저 떠 있다가 첫 장면이 그려지면 `#stage.live`로 맞바꾼다.
 - 방문 통계: `assets/filter.js`가 `window.goatcounter`가 있을 때만 설명창 열기(`open-<slug>`)와 실행·내려받기(`data-count`)를 센다. 통계 스크립트 태그는 GoatCounter 코드를 받은 뒤 `index.html`에 넣는다.
 - `src/hero-scene.js`: 3D 모양(노트북+인형). 렌더러 없이 만들 수 있어 `tests/hero-scene.test.mjs`가 앞머리·정수리·앉은 높이·신발 높이·손 흔드는 팔 방향을 검사한다. `src/hero.js`: 렌더러·애니메이션·화면 라벨(works.json 최신 3개). 움직임 줄이기 설정이거나 WebGL이 없으면 `assets/hero-still.jpg`(흰 바탕으로 찍어 `mix-blend-mode:multiply`로 모눈이 비침)를 대신 보여 준다.
+- `demo/fitness/`: 배포하지 않는 체력단련 앱의 둘러보기 데모(가짜 DB, 학교 이름 가림). 직접 고치지 말고 `../체력단련 앱`에서 `npm run build:demo` 후 `demo/dist`를 통째로 복사한다. works.json의 `run.type: "demo"`는 "둘러보기" 버튼이 된다.
 - `assets/site.css`: 색은 맨 위 변수. 3D 화면 라벨 색(`src/hero.js`의 `KIND`)과 `tools/og.html`은 CSS 변수를 못 써서 hex를 직접 맞춘다.
 
 ## 작품 추가
