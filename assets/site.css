@@ -189,8 +189,12 @@ kbd { font-family:inherit; font-size:.86em; font-weight:700; color:var(--ink); p
 .note-body blockquote p { margin:0 }
 .note-body img { display:block; width:100%; height:auto; margin:8px 0 24px; box-shadow:0 0 0 1px var(--grid) }
 .note-body a { color:var(--tool) }
-.note-end { display:flex; gap:24px; margin-top:48px; padding-top:20px; border-top:1px solid var(--grid) }
-.note-work { font-weight:700; color:var(--ink) }
+/* 글 끝 이어서 보기: 홈 노트 목록과 같은 두 칸 줄 */
+.note-end { margin-top:56px; border-top:2px solid var(--ink) }
+.note-end a { display:grid; grid-template-columns:110px 1fr; column-gap:24px; align-items:baseline; padding:16px 4px; border-bottom:1px solid var(--grid); color:var(--ink); text-decoration:none }
+.note-end span { color:var(--soft); font-size:14px }
+.note-end b { font-size:17px; font-weight:700 }
+.note-end a:hover b { text-decoration:underline; text-underline-offset:4px }
 @media (max-width:860px) {
   .note-list a { grid-template-columns:1fr }
   .note-list time { grid-row:auto }
