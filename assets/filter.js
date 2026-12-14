@@ -56,3 +56,18 @@ ask?.addEventListener('submit', async (ev) => {
     status.textContent = '보내지 못했어요. 아래 메일 주소로 보내 주세요'
   } finally { send.disabled = false }
 })
+
+// 메뉴(만든 것·노트)로 칸에 도착하면 제목 밑줄을 다시 긋는다. 스크롤이 끝나 제목이 화면에 다 들어온 순간에 시작한다
+let arriving = null
+const draw = (sec) => { sec.classList.remove('arrive'); void sec.offsetWidth; sec.classList.add('arrive') }
+const seen = new IntersectionObserver((entries) => {
+  for (const en of entries) if (en.isIntersecting && en.target.parentElement === arriving) { draw(arriving); arriving = null }
+}, { threshold: 1 })
+for (const head of document.querySelectorAll('section.works > .works-head')) seen.observe(head)
+for (const a of document.querySelectorAll('.nav a[href^="/#"]')) a.addEventListener('click', () => {
+  const sec = document.getElementById(a.getAttribute('href').slice(2))
+  if (!sec?.matches('section.works')) return
+  const r = sec.querySelector('.works-head').getBoundingClientRect()
+  // 이미 화면에 보이면 스크롤이 거의 없으니 바로 긋는다
+  if (r.top >= 0 && r.bottom <= innerHeight && Math.abs(r.top - 12) < 4) draw(sec); else arriving = sec
+})

@@ -33,7 +33,10 @@ h1, h2, .soon { text-shadow:var(--halo) }
 
 /* 만든 것 */
 .works { max-width:1400px; margin:0 auto; padding:72px 44px 40px }
-.works-head { display:flex; justify-content:space-between; align-items:flex-end; border-bottom:2px solid var(--ink); padding-bottom:14px; margin-bottom:28px }
+.works-head { display:flex; justify-content:space-between; align-items:flex-end; padding-bottom:14px; margin-bottom:28px; position:relative }
+/* 제목 밑 굵은 줄. 메뉴로 이 칸에 도착하면 왼쪽부터 다시 그어진다 */
+.works-head::after { content:""; position:absolute; left:0; right:0; bottom:0; height:2px; background:var(--ink); transform-origin:left }
+.works { scroll-margin-top:12px }
 .works h2 { font-family:var(--serif); font-size:34px; letter-spacing:-.03em; margin:0 }
 .filters { display:flex; gap:6px }
 .filters button { font:inherit; font-size:14px; font-weight:600; color:var(--ink); background:var(--paper); border:0; box-shadow:inset 0 0 0 1px var(--rule); padding:8px 14px; cursor:pointer; display:flex; align-items:center; gap:8px }
@@ -226,3 +229,12 @@ kbd { font-family:inherit; font-size:.86em; font-weight:700; color:var(--ink); p
 .c-alt a { color:var(--soft) }
 @media (max-width:860px) { .nav { gap:18px; font-size:14px } }
 .ask .s-in > h2 { margin-top:28px }
+
+/* 메뉴로 이동: 미끄러지듯 내려가고, 도착한 칸의 제목 밑줄을 펜으로 긋듯 다시 그린다 */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior:smooth }
+  .works.arrive .works-head::after { animation:rule-draw .9s cubic-bezier(.65,0,.35,1) both }
+  .works.arrive .works-head h2 { animation:rule-ink .9s ease-out both }
+}
+@keyframes rule-draw { from { transform:scaleX(0) } to { transform:scaleX(1) } }
+@keyframes rule-ink { from { opacity:.35 } 40% { opacity:1 } }
