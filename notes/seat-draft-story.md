@@ -3,7 +3,6 @@ title: 자리 바꾸는 날을 농구 드래프트로
 date: 2026-12-13
 work: seat-draft
 summary: 결과보다 들어갈 듯 말 듯한 몇 초가 더 중요했다
-draft: true
 ---
 ## 무엇이 불편했나
 

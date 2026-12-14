@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>엑셀 위에서 다이빙 캐치 | ai.junklab</title>
+<meta name="description" content="몰래 하는 게임의 첫 번째 규칙은 들키지 않는 것">
+<link rel="canonical" href="https://aijunklab.github.io/notes/pizza-catch-story/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ai.junklab">
+<meta property="og:title" content="엑셀 위에서 다이빙 캐치 | ai.junklab">
+<meta property="og:description" content="몰래 하는 게임의 첫 번째 규칙은 들키지 않는 것">
+<meta property="og:url" content="https://aijunklab.github.io/notes/pizza-catch-story/">
+<meta property="og:image" content="https://aijunklab.github.io/assets/og/pizza-catch.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/brand/favicon.svg">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+<link id="serif-font" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700&amp;display=swap&amp;text=%EC%B2%B4%EC%9C%A1%EA%B5%90%EC%82%AC%EC%9D%98%20%EC%97%B0%EA%B5%AC%EB%85%B8%ED%8A%B8%ED%95%84%EC%9A%94%ED%95%B4%EC%84%9C%EB%A7%8C%EB%93%A4%EA%B3%A0%EC%8B%AC%EB%93%A0%EA%B2%83%EC%B0%BE%EB%8A%94%ED%8E%98%EC%9D%B4%EC%A7%80%EA%B0%80%EC%97%86%EC%96%B4%EC%84%A4%EC%B9%98%EC%95%88%EB%82%B4%EC%9E%90%EB%A6%AC%EB%93%9C%EB%9E%98%ED%94%84%EA%B2%8C%EC%98%BE%EC%95%BC%3F%EB%8F%94%EC%9D%B8%EC%98%A4%ED%94%BC%EB%B0%A9%EA%B3%BC%ED%9B%84%EB%A0%A5%EB%8B%A8%EB%A0%A8%EB%B0%94%EA%BE%B8%EB%82%A0%EC%9D%84%EB%86%8D%EB%A1%9C%23%EB%AC%B4%EC%97%87%EB%B6%88%ED%8E%B8%ED%96%88%EB%82%98AI%EC%97%90%EB%96%BB%EC%8B%9C%EC%BC%B0%EB%94%94%EB%A7%89%ED%98%94%EC%8D%A8%EB%B3%B4%EB%8B%88%EB%95%A0%EC%96%B5%EC%9A%B8%ED%95%A8%EC%9D%80%EC%9B%83%EA%B2%A8%ED%95%9C%EB%8B%A4%EC%97%91%EC%85%80%EC%9C%84%EB%B9%99%EC%BA%90%EC%9E%A5%ED%81%B0%EC%A0%81%EA%B7%80%EC%B0%AE%EC%9D%8C">
+<link rel="stylesheet" href="/assets/site.css">
+</head><body>
+<div class="wrap"><header class="top"><a class="logo" href="/">ai.junklab</a><nav class="nav" aria-label="주요 메뉴"><a href="/#works">만든 것</a><a href="/#notes">노트</a><a href="/#contact">문의</a></nav></header></div>
+<main class="note wrap">
+  <p class="note-date"><time datetime="2026-10-15">2026.10.15</time> 연구 노트</p>
+  <h1>엑셀 위에서 다이빙 캐치</h1>
+  <article class="note-body"><h2>무엇이 불편했나</h2>
+<p>일하다 잠깐 머리를 식히고 싶은데 게임을 켜기엔 부담스럽다. 창을 바꾸는 순간 티가 나고 끄는 것도 번거롭다.</p>
+<p>그래서 화면 위에서 바로 하는 게임을 만들었다. 단축키를 누르면 모니터 전체가 반투명한 야구장이 되고 나는 중견수 졸라맨이 된다. 방향키로 달려서 타구를 잡고 어려운 타구는 Space로 다이빙한다. 공을 잡으면 피자 한 조각을 얻고 여덟 조각을 모으면 한 판이 끝난다.</p>
+<img src="/assets/shots/pizza-catch.jpg" alt="돔인오피자 화면" loading="lazy">
+<h2>AI에게 어떻게 시켰나</h2>
+<p>처음 부탁은 대략 이랬다.</p>
+<blockquote><p>엑셀 켜 놓고 몰래 할 수 있는 야구 게임 만들어 줘. 나는 중견수고 어려운 공은 다이빙해서 잡는 거야. 잡을 때마다 피자 한 조각씩 주자.</p></blockquote>
+<p>규칙은 하나였다. 일을 방해하지 않을 것. 평소엔 아무것도 보이지 않다가 원할 때만 켜지고 다른 창을 누르면 즉시 사라진다.</p>
+<h2>어디서 막혔나</h2>
+<p>처음엔 모니터 구석에 작은 위젯이 늘 떠 있었다. 그런데 한 판이 끝나도 키보드가 원래 작업 창으로 돌아가지 않았다. 엑셀에 숫자를 치려는데 아무 반응이 없는 식이다. 위젯이 키보드를 아예 가져가지 못하게 바꾸고 나서야 해결됐다.</p>
+<p>오류가 나면 투명한 경기장이 화면을 덮은 채 멈춰 버리는 일도 있었다. 어떤 오류가 나도 경기장이 닫히도록 고쳤다.</p>
+<p>펜스와 낙구 지점 표시는 계속 줄였다. 화려할수록 재미는 있지만 옆자리에서 보인다. 펜스는 더 가늘고 흐리게 했고 낙구 표시는 잠깐 번쩍이고 사라진다.</p>
+<h2>써 보니 어땠나</h2>
+<p>두 번 연속으로 놓치면 감독이 나와서 본업은 잘하냐고 긁는다. 한 판이 끝나면 오늘의 칭호가 적힌 결과 카드가 나오고 S 키로 저장해 인증할 수 있다.</p></article>
+  <nav class="note-end" aria-label="이어서 보기"><a href="/#pizza-catch"><span>작품</span><b>돔인오피자 보러 가기</b></a><a href="/#notes"><span>노트</span><b>다른 노트 보기</b></a></nav>
+</main>
+<footer class="foot"><div class="foot-in">
+  <div><strong>ai.junklab</strong><p>충남의 체육교사가 AI와 바이브코딩으로 이것저것 만들어 봅니다<br>모두 무료이고 학생 정보는 컴퓨터 밖으로 나가지 않아요.</p></div>
+  <div class="contact"><p>쓰다가 막히거나 고장 난 곳이 있으면 알려주세요.</p>
+    <a href="/#contact">문의하기</a>
+    <a href="https://www.instagram.com/ai.junklab/" target="_blank" rel="noopener">인스타그램 @ai.junklab</a>
+    <a href="https://www.threads.net/@ai.junklab" target="_blank" rel="noopener">스레드 @ai.junklab</a>
+  </div>
+</div></footer>
+</body></html>

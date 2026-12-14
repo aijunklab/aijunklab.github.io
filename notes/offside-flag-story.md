@@ -3,7 +3,6 @@ title: 억울함은 웃겨야 한다
 date: 2026-11-12
 work: offside-flag
 summary: 오프사이드 게임에서 가장 어려웠던 건 정답이 새지 않게 하는 일
-draft: true
 ---
 ## 무엇이 불편했나
 

@@ -3,7 +3,6 @@ title: 가장 큰 적은 귀찮음
 date: 2026-09-30
 work: pe-routine
 summary: 방과후 체력단련 앱을 만들며 기능보다 먼저 버린 것들
-draft: true
 ---
 ## 무엇이 불편했나
 
