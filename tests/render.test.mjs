@@ -10,13 +10,36 @@ const web = {
 const dl = { ...web, slug: 'pizza-catch', kind: 'play', run: { type: 'download', url: 'https://github.com/x/y.exe', size: '80.1MB' } }
 
 test('escape', () => assert.equal(escapeHtml(`<a href="x">&'`), '&lt;a href=&quot;x&quot;&gt;&amp;&#39;'))
-test('카드: 웹은 바로 실행, 설치형은 Windows용 내려받기', () => {
+test('카드: 웹은 바로 실행 설치형은 내려받기', () => {
   assert.match(renderCard(web), />바로 실행</)
-  assert.match(renderCard(dl), />Windows용 내려받기</)
+  assert.match(renderCard(dl), />내려받기</)
+  assert.doesNotMatch(renderCard(dl), /Windows용/)
 })
 test('카드: 분류 색 띠와 data-k', () => assert.match(renderCard(web), /data-k="tool"/))
 test('카드: 이름의 특수문자는 글자로', () => assert.match(renderCard({ ...web, name: 'A<B & "C"' }), /A&lt;B &amp; &quot;C&quot;/))
-test('카드: 만든 과정은 상세 페이지로', () => assert.match(renderCard(web), /href="\/works\/seat-draft\/"/))
+test('카드: 만든 과정 링크 대신 이름을 누르면 설명창이 열린다', () => {
+  const h = renderCard(web)
+  assert.doesNotMatch(h, /만든 과정/)
+  assert.match(h, /<button[^>]*data-open="w-seat-draft"[^>]*>자리 드래프트<\/button>/)
+  assert.match(h, /<dialog[^>]*id="w-seat-draft"/)
+})
+test('설명창: 소개와 문제 시도 결과와 닫기 버튼', () => {
+  const h = renderCard(web)
+  for (const k of ['문제', '시도', '결과']) assert.match(h, new RegExp(`<dt>${k}</dt>`))
+  assert.match(h, /aria-label="닫기"/)
+  assert.match(h, /설치 없이/)
+})
+test('설명창: 설치형에만 설치 안내와 용량', () => {
+  assert.match(renderCard(dl), /추가 정보/)
+  assert.match(renderCard(dl), /80\.1MB/)
+  assert.doesNotMatch(renderCard(web), /추가 정보/)
+})
+test('바닥글: 쉼표 없이 무료 안내는 줄을 바꾼다', async () => {
+  const { renderFooter } = await import('../lib/render.mjs')
+  const f = renderFooter()
+  assert.doesNotMatch(f, /무료이고,/)
+  assert.match(f, /<br>모두 무료이고/)
+})
 test('상세: 문제/시도/결과 세 줄', () => {
   const h = renderDetail(web)
   for (const k of ['문제', '시도', '결과']) assert.match(h, new RegExp(`<dt>${k}</dt>`))
