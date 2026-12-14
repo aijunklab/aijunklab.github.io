@@ -56,8 +56,8 @@ h1, h2, .soon { text-shadow:var(--halo) }
 .foot { border-top:2px solid var(--ink); background:var(--label); margin-top:60px }
 .foot-in { max-width:1400px; margin:0 auto; padding:36px 44px 48px; display:grid; grid-template-columns:1fr 1fr; gap:40px; font-size:14px; line-height:1.7; color:var(--soft) }
 .foot strong { color:var(--ink); font-size:16px }
-.foot p { margin:8px 0 0; max-width:440px }
-.contact { display:flex; flex-direction:column; gap:6px; align-items:flex-start }
+.foot p { margin:8px 0 0; max-width:440px; word-break:keep-all }
+.contact { display:flex; flex-direction:column; gap:6px; align-items:flex-end; text-align:right; justify-self:end }
 .contact p { margin:0 0 4px }
 .contact a { color:var(--ink); font-weight:600; text-decoration:underline; text-underline-offset:3px }
 
@@ -103,6 +103,7 @@ h1, h2, .soon { text-shadow:var(--halo) }
   .works-head { flex-direction:column; align-items:flex-start; gap:14px }
   .works .grid { grid-template-columns:1fr }
   .foot-in { grid-template-columns:1fr; padding:30px 18px 40px }
+  .contact { align-items:flex-start; text-align:left; justify-self:start }
   .detail { padding-top:30px }
   .steps { grid-template-columns:1fr }
 }
