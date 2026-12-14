@@ -18,7 +18,7 @@
 <script data-goatcounter="https://aijunklab.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head><body>
 <div class="wrap">
-  <header class="top"><a class="logo" href="/">ai.junklab</a><a class="follow" href="https://www.instagram.com/ai.junklab/" target="_blank" rel="noopener">인스타그램</a></header>
+  <header class="top"><a class="logo" href="/">ai.junklab</a><nav class="nav" aria-label="주요 메뉴"><a href="/#works">만든 것</a><a href="/#notes">노트</a><a href="/#contact">문의</a></nav></header>
   <section class="hero">
     <h1><span>체육교사의 연구 노트</span><span>필요해서 만들고</span><span>심심해서 만든 것들</span></h1>
     <div id="stage" role="img" aria-label="거대한 노트북 모서리에 걸터앉아 손을 흔드는 ai.junklab 연구원 3D 캐릭터">
@@ -199,6 +199,26 @@
   </div>
   <p class="soon">다음 실험을 만드는 중이에요.</p>
 </section>
+<!-- contact:start -->
+<dialog class="sheet ask" id="w-contact" aria-labelledby="w-contact-t">
+    <div class="strip tool"></div>
+    <form method="dialog"><button class="x" aria-label="닫기">×</button></form>
+    <div class="s-in">
+      <h2 id="w-contact-t">문의하기</h2>
+      <p class="c-note">보낸 내용은 만든 사람만 봐요. 학생 이름이나 점수는 적지 말아 주세요.</p>
+      <form class="c-form" data-key="" data-to="ai.junklab@gmail.com">
+        <label class="c-field"><span>어떤 작품인가요</span><select name="work"><option>사이트 전체</option><option>자리 드래프트</option><option>이게 옾이야?</option><option>돔인오피자</option><option>방과후 체력단련</option><option>그 밖</option></select></label>
+        <fieldset class="c-kinds"><legend>어떤 내용인가요</legend><label><input type="radio" name="kind" value="고장 났어요" checked><span>고장 났어요</span></label><label><input type="radio" name="kind" value="쓰기 불편해요"><span>쓰기 불편해요</span></label><label><input type="radio" name="kind" value="이런 게 있으면 좋겠어요"><span>이런 게 있으면 좋겠어요</span></label><label><input type="radio" name="kind" value="연수·강의 문의"><span>연수·강의 문의</span></label><label><input type="radio" name="kind" value="그 밖"><span>그 밖</span></label></fieldset>
+        <label class="c-field"><span>내용</span><textarea name="message" rows="6" required placeholder="어떤 화면에서 무엇을 눌렀더니 어떻게 됐는지 적어 주시면 빨리 고칠 수 있어요"></textarea></label>
+        <label class="c-field"><span>답장 받을 메일 <small>적지 않아도 돼요</small></span><input name="email" type="email" autocomplete="email"></label>
+        <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" hidden>
+        <button class="act c-send" type="submit">보내기</button>
+        <p class="c-status" role="status"></p>
+      </form>
+      <p class="c-alt">양식이 안 되면 <a href="mailto:ai.junklab@gmail.com">ai.junklab@gmail.com</a> 로 보내 주세요.</p>
+    </div>
+  </dialog>
+<!-- contact:end -->
 <!-- notes:start -->
 
 <!-- notes:end -->
@@ -206,7 +226,7 @@
 <footer class="foot"><div class="foot-in">
   <div><strong>ai.junklab</strong><p>충남의 체육교사가 AI와 바이브코딩으로 이것저것 만들어 봅니다<br>모두 무료이고 학생 정보는 컴퓨터 밖으로 나가지 않아요.</p></div>
   <div class="contact"><p>쓰다가 막히거나 고장 난 곳이 있으면 알려주세요.</p>
-    <a href="mailto:ai.junklab@gmail.com">ai.junklab@gmail.com</a>
+    <a href="/#contact">문의하기</a>
     <a href="https://www.instagram.com/ai.junklab/" target="_blank" rel="noopener">인스타그램 @ai.junklab</a>
     <a href="https://www.threads.net/@ai.junklab" target="_blank" rel="noopener">스레드 @ai.junklab</a>
   </div>

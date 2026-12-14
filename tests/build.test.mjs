@@ -96,3 +96,17 @@ test('노트 표식이 없는 index.html도 그대로 빌드된다', () => {
   writeFileSync(join(root, 'notes', 'why-seat.md'), NOTE())
   assert.doesNotThrow(() => build(root))
 })
+
+test('머리글·바닥글·문의 창은 빌드가 index.html과 404.html에 맞춰 넣는다', () => {
+  const shell = SHELL.replace('<body>', '<body><header class="top">옛 머리글</header>').replace('</body>', '<!-- contact:start -->\n<!-- contact:end -->\n<footer class="foot">옛 바닥글</footer></body>')
+  const root = site(shell)
+  writeFileSync(join(root, '404.html'), '<html><head><link id="serif-font" rel="stylesheet" href=""></head><body><header class="top">옛</header>찾는 페이지가 없어요<footer class="foot">옛</footer></body></html>')
+  build(root)
+  for (const f of ['index.html', '404.html']) {
+    const h = readFileSync(join(root, f), 'utf8')
+    assert.match(h, /<header class="top">[\s\S]*>문의<\/a><\/nav><\/header>/)
+    assert.match(h, /<footer class="foot">[\s\S]*문의하기[\s\S]*<\/footer>/)
+    assert.doesNotMatch(h, /옛/)
+  }
+  assert.match(readFileSync(join(root, 'index.html'), 'utf8'), /<!-- contact:start -->\s*<dialog class="sheet ask"/)
+})

@@ -32,3 +32,27 @@ for (const d of sheets) {
 }
 addEventListener('hashchange', syncSheet)
 syncSheet()
+
+// 문의 보내기: 접근 키가 있으면 Web3Forms로 바로 보내고, 없거나 실패하면 내용을 채운 메일 앱을 연다
+const ask = document.querySelector('.c-form')
+ask?.addEventListener('submit', async (ev) => {
+  ev.preventDefault()
+  const data = new FormData(ask)
+  if (data.get('botcheck')) return
+  const status = ask.querySelector('.c-status'), send = ask.querySelector('.c-send')
+  const subject = `[ai.junklab 문의] ${data.get('work')} · ${data.get('kind')}`
+  const body = `${data.get('message')}\n\n답장 받을 메일: ${data.get('email') || '(없음)'}`
+  const mailApp = () => { location.href = `mailto:${ask.dataset.to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}` }
+  if (!ask.dataset.key) { mailApp(); status.textContent = '메일 앱이 열렸어요. 보내기를 누르면 전달돼요'; return }
+  send.disabled = true; status.textContent = '보내는 중이에요'
+  try {
+    const res = await fetch('https://api.web3forms.com/submit', {
+      method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' },
+      body: JSON.stringify({ access_key: ask.dataset.key, subject, from_name: 'ai.junklab 사이트', message: body, replyto: data.get('email') || undefined }),
+    })
+    if (!res.ok) throw new Error(String(res.status))
+    ask.reset(); status.textContent = '보냈어요. 고마워요'; count('contact-sent')
+  } catch {
+    status.textContent = '보내지 못했어요. 아래 메일 주소로 보내 주세요'
+  } finally { send.disabled = false }
+})

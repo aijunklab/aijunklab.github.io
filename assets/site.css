@@ -16,7 +16,9 @@ a:focus-visible, button:focus-visible, #stage:focus-visible { outline:2px solid 
 /* 상단 바 */
 .top { display:flex; justify-content:space-between; align-items:center; font-size:13px }
 .logo { font-size:16px; font-weight:700; text-shadow:var(--halo) }
-.follow { background:var(--paper); font-weight:600; box-shadow:inset 0 0 0 1px var(--ink); padding:7px 13px }
+.nav { display:flex; gap:26px; font-size:14.5px; font-weight:600 }
+.nav a { color:var(--ink); text-decoration:none; text-shadow:var(--halo); padding:6px 0 }
+.nav a:hover { text-decoration:underline; text-underline-offset:5px }
 
 /* 첫 화면 */
 .hero { display:grid; grid-template-columns:2fr 3fr; align-items:center; gap:24px; min-height:calc(100svh - 64px) }
@@ -118,7 +120,7 @@ h1, h2, .soon { text-shadow:var(--halo) }
 .sheet { width:min(680px, calc(100vw - 32px)); max-height:calc(100svh - 48px); padding:0; border:0; background:var(--label); color:var(--ink); box-shadow:0 24px 60px rgba(28,47,74,.25); overflow:auto; overscroll-behavior:contain }
 .sheet::backdrop { background:rgba(28,47,74,.45) }
 .sheet .strip { height:8px; position:sticky; top:0; z-index:1 }
-.sheet form { position:sticky; top:8px; height:0; z-index:1; text-align:right }
+.sheet > form { position:sticky; top:8px; height:0; z-index:1; text-align:right }
 .sheet .x { all:unset; cursor:pointer; width:40px; height:40px; margin:8px 8px 0 0; text-align:center; font-size:26px; line-height:40px; color:var(--soft); background:var(--label) }
 .sheet .x:hover { color:var(--ink) }
 .sheet .x:focus-visible { outline:2px solid var(--tool) }
@@ -200,3 +202,27 @@ kbd { font-family:inherit; font-size:.86em; font-weight:700; color:var(--ink); p
   .note-list time { grid-row:auto }
   .note h1 { font-size:30px }
 }
+
+/* 문의 창 */
+.c-note { margin:0 0 26px; padding:12px 16px; background:var(--paper); font-size:14.5px; word-break:keep-all }
+.c-form { display:grid; gap:22px }
+.c-field { display:grid; gap:8px }
+.c-field > span, .c-kinds legend { font-size:14px; font-weight:700 }
+.c-field small { font-weight:400; color:var(--soft) }
+.c-form select, .c-form textarea, .c-form input[type=email] { font:inherit; font-size:15.5px; color:var(--ink); background:#fff; border:0; box-shadow:inset 0 0 0 1px var(--rule); padding:12px 14px; border-radius:0 }
+.c-form textarea { resize:vertical; min-height:150px }
+.c-form select:focus, .c-form textarea:focus, .c-form input:focus { outline:2px solid var(--tool); outline-offset:0 }
+.c-kinds { border:0; padding:0; margin:0; display:flex; flex-wrap:wrap; gap:8px }
+.c-kinds legend { padding:0; margin-bottom:8px }
+.c-kinds label { cursor:pointer }
+.c-kinds input { position:absolute; opacity:0 }
+.c-kinds span { display:inline-block; padding:8px 14px; font-size:14px; box-shadow:inset 0 0 0 1px var(--rule); background:#fff }
+.c-kinds input:checked + span { background:var(--ink); color:var(--label); box-shadow:none }
+.c-kinds input:focus-visible + span { outline:2px solid var(--tool) }
+.c-send { justify-self:start; flex:none; padding:12px 34px; font-size:15px; border:0; cursor:pointer; font-family:inherit }
+.c-send:disabled { opacity:.5; cursor:default }
+.c-status { margin:-8px 0 0; font-size:14px; min-height:1.4em }
+.c-alt { margin:26px 0 0; font-size:13px; color:var(--soft) }
+.c-alt a { color:var(--soft) }
+@media (max-width:860px) { .nav { gap:18px; font-size:14px } }
+.ask .s-in > h2 { margin-top:28px }

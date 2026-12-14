@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { escapeHtml, renderCard, renderDetail, renderMeta, formatMonth, serifFontHref } from '../lib/render.mjs'
+import { escapeHtml, renderCard, renderDetail, renderMeta, formatMonth, serifFontHref, renderTopBar, renderContact } from '../lib/render.mjs'
 
 const web = {
   slug: 'seat-draft', name: '자리 드래프트', kind: 'tool', date: '2026-12',
@@ -103,4 +103,19 @@ test('설명창: 수업에서 쓰는 장면 한 줄 (카드에는 없음)', () =
 test('설명창: 노트가 있으면 만든 이야기 링크', () => {
   assert.match(renderCard(web, { slug: 'why-seat', title: '왜' }), /href="\/notes\/why-seat\/"[^>]*>만든 이야기 읽기/)
   assert.doesNotMatch(renderCard(web), /만든 이야기/)
+})
+test('머리글: 만든 것·노트·문의 (인스타그램 버튼 없음)', () => {
+  const h = renderTopBar()
+  assert.match(h, /href="\/#works"[^>]*>만든 것<[\s\S]*href="\/#notes"[^>]*>노트<[\s\S]*href="\/#contact"[^>]*>문의</)
+  assert.doesNotMatch(h, /인스타그램/)
+})
+test('문의 창: 누르면 열리는 dialog, 작품 목록과 내용 종류', () => {
+  const h = renderContact([web, dl])
+  assert.match(h, /<dialog class="sheet ask" id="w-contact"/)
+  assert.match(h, /<option>자리 드래프트<\/option>/)
+  for (const k of ['고장 났어요', '쓰기 불편해요', '이런 게 있으면 좋겠어요', '연수·강의 문의']) assert.match(h, new RegExp(k))
+  assert.match(h, /<textarea[^>]*name="message"[^>]*required/)
+  assert.match(h, /name="email" type="email"/)
+  assert.match(h, /학생 이름/)
+  assert.match(h, /name="botcheck"[^>]*hidden|hidden[^>]*name="botcheck"/)
 })
