@@ -1,4 +1,0 @@
-TypeError: Error processing argument at index 0, conversion failure from undefined
-    at _.loadURL (node:electron/js2c/browser_init:2:82319)
-    at n.loadURL (node:electron/js2c/browser_init:2:14451)
-    at C:\Users\User\Desktop\claude 공부\ai-junklab-site\tools\shoot.cjs:25:15
