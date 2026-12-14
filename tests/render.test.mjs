@@ -82,3 +82,8 @@ test('설명창: 버전과 마지막 업데이트 (없으면 만든 달)', () =>
   assert.match(renderCard(web), /2026년 12월 업데이트/)
   assert.doesNotMatch(renderCard(web), /버전/)
 })
+test('설명창: 업데이트 기록은 최신순으로 날짜와 함께', () => {
+  const html = renderCard({ ...web, changes: [['2026-12-01', '첫 고침'], ['2026-12-14', '버그 수정']] })
+  assert.match(html, /업데이트 기록[\s\S]*2026\.12\.14[\s\S]*버그 수정[\s\S]*2026\.12\.01/)
+  assert.doesNotMatch(renderCard(web), /업데이트 기록/)
+})

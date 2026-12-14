@@ -13,7 +13,26 @@
       "url": "https://aijunklab.github.io/seat-draft/"
     },
     "reel": null,
-    "shot": "assets/shots/seat-draft.jpg"
+    "shot": "assets/shots/seat-draft.jpg",
+    "changes": [
+      [
+        "2026-12-13",
+        "기능 추가: 중단 후 이어하기"
+      ],
+      [
+        "2026-12-14",
+        "휴대폰 화면 최적화"
+      ],
+      [
+        "2026-12-14",
+        "기능 추가: 단체 사진 찍기와 속도 선택"
+      ],
+      [
+        "2026-12-14",
+        "버그 수정: 속도 버튼이 빈칸으로 보이던 문제"
+      ]
+    ],
+    "updated": "2026-12"
   },
   {
     "slug": "offside-flag",
@@ -26,7 +45,7 @@
     "result": "동네 조기축구에서 시작해 월드컵 결승까지 올라간다. 오심이 쌓이면 배정 정지. 쉬는 시간이 사라진다",
     "run": {
       "type": "download",
-      "url": "https://github.com/aijunklab/aijunklab.github.io/releases/download/apps-2026-12/OffsideFlag-1.0.0-portable.exe",
+      "url": "https://github.com/aijunklab/aijunklab.github.io/releases/download/apps-1.0.1/OffsideFlag-1.0.1-portable.exe",
       "size": "70MB"
     },
     "reel": null,
@@ -62,7 +81,26 @@
         "Windows에 로그인하면 알아서 켜져요. 끄려면 깃발 아이콘을 오른쪽 클릭해서 종료를 누르세요"
       ]
     },
-    "version": "1.0.0"
+    "version": "1.0.1",
+    "changes": [
+      [
+        "2026-11-15",
+        "기능 추가: 배정 등급 승강"
+      ],
+      [
+        "2026-11-16",
+        "기능 추가: 오늘의 경기와 판정 도감"
+      ],
+      [
+        "2026-11-16",
+        "상위 등급 타이밍 함정 추가"
+      ],
+      [
+        "2026-12-14",
+        "결과 카드에 @ai.junklab 표시"
+      ]
+    ],
+    "updated": "2026-12"
   },
   {
     "slug": "pizza-catch",
@@ -75,7 +113,7 @@
     "result": "잡으면 피자 한 조각을 얻고 놓치면 한 조각을 뺏긴다. 여덟 조각을 채우면 이닝 끝",
     "run": {
       "type": "download",
-      "url": "https://github.com/aijunklab/aijunklab.github.io/releases/download/apps-2026-12/PizzaCatch-1.0.0-portable.exe",
+      "url": "https://github.com/aijunklab/aijunklab.github.io/releases/download/apps-1.0.1/PizzaCatch-1.0.1-portable.exe",
       "size": "70MB"
     },
     "reel": null,
@@ -115,6 +153,25 @@
         "Windows에 로그인하면 알아서 켜져요. 끄려면 아이콘을 오른쪽 클릭해서 종료를 누르세요"
       ]
     },
-    "version": "1.0.0"
+    "version": "1.0.1",
+    "changes": [
+      [
+        "2026-10-16",
+        "안정성 개선: 저장 자동 백업과 복구"
+      ],
+      [
+        "2026-10-18",
+        "버그 수정: 위젯 글자가 버튼에 겹치던 문제"
+      ],
+      [
+        "2026-10-18",
+        "기능 추가: 외야 펜스와 홈런 라인"
+      ],
+      [
+        "2026-12-14",
+        "결과 카드에 @ai.junklab 표시"
+      ]
+    ],
+    "updated": "2026-12"
   }
 ]

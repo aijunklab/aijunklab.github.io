@@ -45,3 +45,8 @@ test('version과 updated는 선택이고 있으면 모양을 검사한다', () =
   assert.throws(() => validateWorks([w({ version: 'v1' })]), /version/)
   assert.throws(() => validateWorks([w({ updated: '2027-1' })]), /updated/)
 })
+test('changes는 [YYYY-MM-DD 문구] 목록이고 쉼표를 거부한다', () => {
+  assert.doesNotThrow(() => validateWorks([w({ changes: [['2026-12-14', '버그 수정']] })]))
+  assert.throws(() => validateWorks([w({ changes: [['2026-12', '버그 수정']] })]), /changes/)
+  assert.throws(() => validateWorks([w({ changes: [['2026-12-14', '고침, 추가']] })]), /changes/)
+})
