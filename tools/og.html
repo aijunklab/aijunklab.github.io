@@ -2,40 +2,58 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<!-- 링크 미리보기(1200×630) 그림 틀. tools/shoot.cjs로 og.html?slug=<작품> 을 찍는다 -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700&display=block">
+<!-- 링크 미리보기(1200×630) 그림 틀. tools/shoot.cjs로 og.html?slug=<작품> 을 찍고, slug 없이 찍으면 홈(home.png)용 -->
+<!-- 사이트·인스타 카드뉴스와 같은 틀: 회색 모눈·분류 띠·Black Han Sans 제목+주황 점·흰 스티커 화면·로고. CSS 변수를 못 가져와 hex를 site.css와 맞춘다 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=block">
 <style>
   html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden }
-  body { font-family: 'Pretendard Variable', Pretendard, sans-serif; color: #1c2f4a; display: grid; place-items: center;
-    background-color: #f0f5ee;
-    background-image: linear-gradient(#c6d8c3 1px, transparent 1px), linear-gradient(90deg, #c6d8c3 1px, transparent 1px),
-      linear-gradient(#e1ebde 1px, transparent 1px), linear-gradient(90deg, #e1ebde 1px, transparent 1px);
-    background-size: 110px 110px, 110px 110px, 22px 22px, 22px 22px }
-  .tag { width: 1040px; height: 500px; background: #fffefa; display: grid; grid-template-columns: 560px 1fr; box-shadow: 0 2px 0 rgba(28,47,74,.08) }
-  .tag::before { content: ''; grid-column: 1 / -1; height: 14px; background: var(--strip) }
-  .tag { grid-template-rows: 14px 1fr }
-  img { width: 520px; height: 446px; object-fit: cover; margin: 20px; background: #e3ece1 }
-  .meta { padding: 40px 40px 34px 20px; display: flex; flex-direction: column }
-  .kind { font-size: 24px; color: #56657a }
-  h1 { font-family: 'Noto Serif KR', serif; font-size: 72px; line-height: 1.15; margin: 18px 0 20px; word-break: keep-all }
-  p { font-size: 28px; line-height: 1.5; color: #56657a; margin: 0; word-break: keep-all }
-  .brand { margin-top: auto; align-self: flex-end; font-weight: 700; font-size: 26px }
+  body { position: relative; font-family: Pretendard, sans-serif; color: #1a1a1e; background-color: #f6f6f4;
+    background-image: linear-gradient(#e1e1dc 2px, transparent 2px), linear-gradient(90deg, #e1e1dc 2px, transparent 2px),
+      linear-gradient(#ededea 1px, transparent 1px), linear-gradient(90deg, #ededea 1px, transparent 1px);
+    background-size: 105px 105px, 105px 105px, 21px 21px, 21px 21px; background-position: -1px -1px }
+  .strip { position: absolute; inset: 0 0 auto; height: 12px; background: var(--strip, #1a1a1e) }
+  .text { position: absolute; left: 64px; top: 64px; width: 560px }
+  .kind { font-size: 26px; font-weight: 700 }
+  .kind span { font-weight: 500; color: #5d5d64; margin-left: 12px }
+  h1 { font-family: 'Black Han Sans'; font-weight: 400; font-size: 92px; line-height: 1.1; margin: 26px 0 22px; word-break: keep-all }
+  h1::after { content: ''; display: inline-block; width: .2em; height: .2em; background: #f07a2a; margin-left: .06em }
+  p { font-size: 30px; line-height: 1.45; font-weight: 600; color: #5d5d64; margin: 0; word-break: keep-all }
+  .logo { position: absolute; left: 60px; bottom: 34px; width: 112px }
+  .sticker { position: absolute; right: 56px; top: 118px; width: 500px; background: #fff; padding: 12px; border-radius: 20px; transform: rotate(2.5deg);
+    box-shadow: 0 0 0 2px #0000000d, 0 4px 0 #00000010, 0 30px 50px -26px #00000077 }
+  .sticker img { display: block; width: 100%; border-radius: 9px }
+  .home .text { top: 96px }
+  .home h1 { font-size: 68px }
+  .figure { position: absolute; right: 30px; bottom: 0; height: 560px; mix-blend-mode: multiply }
 </style>
 </head>
 <body>
-<article class="tag"><img alt=""><div class="meta"><span class="kind"></span><h1></h1><p></p><span class="brand">ai.junklab</span></div></article>
+<div class="strip"></div>
+<div class="text"><div class="kind"></div><h1></h1><p></p></div>
+<img class="logo" src="/assets/brand/logo.png" alt="">
 <script>
   const KIND = { tool: ['교사 도구', '#2f5d8a'], play: ['딴짓', '#c8622a'] }
   const slug = new URLSearchParams(location.search).get('slug')
+  const $ = (s) => document.querySelector(s)
   fetch('/works.json').then((r) => r.json()).then((list) => {
     const w = list.find((x) => x.slug === slug)
+    if (!w) {
+      document.body.classList.add('home')
+      $('.kind').innerHTML = 'ai.junklab<span>충남 체육교사의 AI 연구실</span>'
+      $('h1').innerHTML = '필요해서 만들고<br>심심해서 만든 것들'
+      $('p').textContent = '교사 도구와 딴짓 게임 모두 무료'
+      document.body.insertAdjacentHTML('beforeend', '<img class="figure" src="/assets/hero-still.jpg" alt="">')
+      return
+    }
+    // 실험 번호는 빌드와 같은 규칙: 가장 오래된 작품이 EXP-001
+    const no = [...list].sort((a, b) => a.date.localeCompare(b.date)).indexOf(w) + 1
     const [kind, strip] = KIND[w.kind]
-    document.querySelector('.tag').style.setProperty('--strip', strip)
-    document.querySelector('img').src = '/' + w.shot
-    document.querySelector('.kind').textContent = kind
-    document.querySelector('h1').textContent = w.name
-    document.querySelector('p').textContent = w.line
+    document.body.style.setProperty('--strip', strip)
+    $('.kind').innerHTML = `EXP-${String(no).padStart(3, '0')}<span>${kind}</span>`
+    $('h1').textContent = w.name
+    $('p').textContent = w.line
+    document.body.insertAdjacentHTML('beforeend', `<div class="sticker"><img src="/${w.shot}" alt=""></div>`)
   })
 </script>
 </body>
