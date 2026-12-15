@@ -40,7 +40,7 @@ h1, h2, .soon { text-shadow:var(--halo) }
 .works-head::after { content:""; position:absolute; left:0; right:0; bottom:0; height:2px; background:var(--ink); transform-origin:left }
 .works { scroll-margin-top:12px }
 .works h2 { font-family:var(--serif); font-size:34px; letter-spacing:-.03em; margin:0 }
-.works-head h2 { -webkit-text-stroke:1.3px var(--paper) } /* Black Han Sans는 굵기가 하나뿐이라 바탕색 테두리로 획을 살짝 깎는다 */
+.works-head h2 { font-family:'Do Hyeon', var(--serif) } /* 같은 계열이지만 획이 조금 가늘다 (테두리로 깎으면 꺾이는 획이 깨졌다) */
 .filters { display:flex; gap:6px }
 .filters button { font:inherit; font-size:14px; font-weight:600; color:var(--ink); background:var(--paper); border:0; box-shadow:inset 0 0 0 1px var(--rule); padding:8px 14px; cursor:pointer; display:flex; align-items:center; gap:8px }
 .filters button i { width:16px; height:5px; display:inline-block }

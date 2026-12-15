@@ -56,6 +56,7 @@ test('월 표기', () => assert.equal(formatMonth('2026-12'), '2026년 12월'))
 test('명조 글꼴은 쓰는 글자만', () => {
   const u = serifFontHref('만든 것 만든')
   assert.match(u, /family=Black\+Han\+Sans/)
+  assert.match(u, /family=Do\+Hyeon/) // 섹션 제목(만든 것·노트)은 같은 계열의 조금 가는 글꼴
   assert.match(u, /text=/)
   assert.equal(new URL(u).searchParams.get('text'), '만든 것')
 })
