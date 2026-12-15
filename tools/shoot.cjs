@@ -2,7 +2,7 @@
 // 옵션은 환경 변수 SHOOT(JSON)로 받는다. main 출력은 콘솔에 안 보일 수 있으니 결과는 파일로 확인한다.
 //   SHOOT='{"url":"http://127.0.0.1:4173/","out":"a.jpg","w":1440,"h":900,"wait":1500,"js":"..."}' node <electron>/cli.js tools/shoot.cjs
 //   SHOOT='{"file":"in.png","out":"a.jpg"}' ...      (PNG를 1280px JPEG로 변환)
-// clip: {x,y,width,height}를 주면 그 부분만 찍는다. js는 페이지에서 실행한 뒤 찍는다(예시 데이터 넣기 등).
+// big: {w,h}면 화면보다 큰 크기로 찍는다. clip: {x,y,width,height}를 주면 그 부분만 찍는다. js는 페이지에서 실행한 뒤 찍는다(예시 데이터 넣기 등).
 const { app, BrowserWindow, nativeImage } = require('electron')
 const fs = require('node:fs')
 
@@ -31,6 +31,14 @@ app.whenReady().then(async () => {
     // clipSel: 그 요소가 차지한 영역만 찍는다
     if (o.clipSel) o.clip = await win.webContents.executeJavaScript(`(() => { const r = document.querySelector(${JSON.stringify(o.clipSel)}).getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width), height: Math.round(r.height) } })()`)
     await new Promise((r) => setTimeout(r, o.wait ?? 1500))
+    // big: {w,h} 화면보다 큰 그림(인스타 1080×1350 등)은 창 대신 개발자 도구 프로토콜로 그 크기 화면을 흉내 내어 찍는다
+    if (o.big) {
+      const dbg = win.webContents.debugger; dbg.attach('1.3')
+      await dbg.sendCommand('Emulation.setDeviceMetricsOverride', { width: o.big.w, height: o.big.h, deviceScaleFactor: 1, mobile: false })
+      await new Promise((r) => setTimeout(r, 400))
+      const { data } = await dbg.sendCommand('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width: o.big.w, height: o.big.h, scale: 1 } })
+      fs.writeFileSync(o.out, Buffer.from(data, 'base64')); return
+    }
     save(await win.webContents.capturePage(o.clip))
   } catch (e) { fs.writeFileSync(o.out + '.err', String((e && e.stack) || e)); process.exitCode = 1 } finally { app.quit() }
 })
