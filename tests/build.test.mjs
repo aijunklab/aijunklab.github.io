@@ -128,3 +128,16 @@ test('연구 중 카드는 작품 카드 맨 뒤에 항상 붙고 번호는 다�
   assert.match(h, new RegExp(`<article class="tag next"[\\s\\S]*EXP-${String(n).padStart(3, '0')}[\\s\\S]*<!-- works:end -->`))
   assert.equal(h.lastIndexOf('<article class="tag"') < h.indexOf('<article class="tag next"'), true)
 })
+test('site.css 주소에 내용 해시를 붙여 CSS가 바뀌면 브라우저가 새로 받는다', () => {
+  const root = site(SHELL.replace('</head>', '<link rel="stylesheet" href="/assets/site.css"></head>'))
+  mkdirSync(join(root, 'assets'), { recursive: true })
+  writeFileSync(join(root, 'assets/site.css'), 'a{color:red}')
+  build(root)
+  const v1 = readFileSync(join(root, 'index.html'), 'utf8').match(/site\.css\?v=([0-9a-f]{8})"/)?.[1]
+  assert.ok(v1)
+  assert.match(readFileSync(join(root, 'works/seat-draft/index.html'), 'utf8'), new RegExp(`site\\.css\\?v=${v1}"`))
+  writeFileSync(join(root, 'assets/site.css'), 'a{color:blue}')
+  build(root)
+  const v2 = readFileSync(join(root, 'index.html'), 'utf8').match(/site\.css\?v=([0-9a-f]{8})"/)?.[1]
+  assert.ok(v2 && v2 !== v1)
+})
