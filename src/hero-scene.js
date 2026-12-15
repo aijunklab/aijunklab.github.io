@@ -101,6 +101,31 @@ export const BALLS = [
   { kind: 'soccer', r: 0.12, color: '#ffffff', at: [1.13, 0, 0.62] },
 ]
 
+/** 체육 도구 소품: 노트북 위 초시계, 바닥에 쌓인 접시콘 세 장. 어수선하지 않게 딱 둘만 */
+function buildProps() {
+  const deck = BASE_H * LAPTOP_SCALE
+  const stopwatch = new THREE.Group()
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.03, 40), new THREE.MeshStandardMaterial({ color: '#c9ccd1', metalness: 0.6, roughness: 0.35 }))
+  body.position.y = 0.015; stopwatch.add(body)
+  const face = new THREE.Mesh(new THREE.CircleGeometry(0.06, 40).rotateX(-Math.PI / 2), mat('#fbfbf8')); face.position.y = 0.0305; stopwatch.add(face)
+  for (const [len, rot, w] of [[0.045, 0.6, 0.006], [0.03, 2.4, 0.008]]) {
+    const hand = new THREE.Mesh(new THREE.BoxGeometry(w, 0.002, len).translate(0, 0, -len / 2), mat('#1a1a1e')); hand.position.y = 0.032; hand.rotation.y = rot; stopwatch.add(hand)
+  }
+  const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.03, 16).rotateX(Math.PI / 2), mat('#2a2a2e')); crown.position.set(0, 0.015, -0.09); stopwatch.add(crown)
+  const accent = new THREE.Mesh(new THREE.TorusGeometry(0.062, 0.006, 8, 40).rotateX(Math.PI / 2), mat('#f07a2a')); accent.position.y = 0.031; stopwatch.add(accent)
+  stopwatch.position.set(-0.2, deck, 0.33); stopwatch.rotation.y = 0.5; stopwatch.scale.setScalar(1.3)
+
+  const cones = new THREE.Group()
+  ;['#f07a2a', '#f2c230', '#f07a2a'].forEach((c, i) => {
+    const m = new THREE.MeshLambertMaterial({ color: c })
+    const cone = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.12, 0.05, 40, 1, true), m); cone.material.side = THREE.DoubleSide
+    cone.position.y = 0.025 + i * 0.018; cone.rotation.z = i ? (i - 1.5) * 0.06 : 0; cones.add(cone) // 맨 아래 콘은 바닥에 평평하게, 위 두 장만 살짝 삐뚤게
+    const lip = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.006, 8, 32).rotateX(Math.PI / 2), m); lip.position.y = 0.05 + i * 0.018; cones.add(lip)
+  })
+  cones.position.set(-1.12, 0, -0.22)
+  return { stopwatch, cones }
+}
+
 /** skin(kind)은 공 재질(텍스처). 없으면 단색 */
 function buildBalls(skin) {
   return BALLS.map(({ kind, r, color, at: [x, y, z] }) => {
@@ -120,5 +145,6 @@ export function buildScene({ logo, screen, ballSkin } = {}) {
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.55).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#1a1a1e', transparent: true, opacity: 0.07, depthWrite: false }))
   shadow.position.set(0, 0.002, 0.02); root.add(shadow)
   const balls = buildBalls(ballSkin); for (const b of balls) root.add(b.mesh)
-  return { ...fig, balls, figure: fig.root, root, screen: laptop.screen, laptopBase: laptop.base, laptopScale: LAPTOP_SCALE }
+  const props = buildProps(); for (const p of Object.values(props)) root.add(p)
+  return { ...fig, balls, props, figure: fig.root, root, screen: laptop.screen, laptopBase: laptop.base, laptopScale: LAPTOP_SCALE }
 }

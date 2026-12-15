@@ -120,3 +120,13 @@ test('문의 창: 누르면 열리는 dialog, 작품 목록과 내용 종류', (
   assert.match(h, /한 줄만 적어도/)
   assert.match(h, /name="botcheck"[^>]*hidden|hidden[^>]*name="botcheck"/)
 })
+test('카드: 실험 번호 세 자리와 테이프', () => {
+  const h = renderCard({ ...web, no: 4 })
+  assert.match(h, /<span class="exp">EXP-004<\/span>/)
+  assert.match(h, /<i class="tape"/)
+})
+test('카드 도장: 배포 중이면 검증 완료, 데모면 교내 한정', () => {
+  assert.match(renderCard({ ...web, no: 1 }), /<span class="stamp"[^>]*>검증 완료<\/span>/)
+  assert.match(renderCard({ ...web, no: 1, run: { type: 'demo', url: 'https://x/' } }), /<span class="stamp[^"]*"[^>]*>교내 한정<\/span>/)
+})
+test('설명창에도 실험 번호', () => assert.match(renderCard({ ...web, no: 12 }), /class="s-kind">EXP-012/))

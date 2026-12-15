@@ -110,3 +110,12 @@ test('머리글·바닥글·문의 창은 빌드가 index.html과 404.html에 �
   }
   assert.match(readFileSync(join(root, 'index.html'), 'utf8'), /<!-- contact:start -->\s*<dialog class="sheet ask"/)
 })
+
+test('실험 번호는 가장 오래된 작품이 001', () => {
+  const root = site()
+  build(root)
+  const h = readFileSync(join(root, 'index.html'), 'utf8')
+  const nos = [...h.matchAll(/class="exp">EXP-(\d{3})</g)].map((m) => m[1])
+  assert.deepEqual([...nos].sort(), Array.from({ length: nos.length }, (_, i) => String(i + 1).padStart(3, '0')))
+  assert.equal(nos[nos.length - 1], '001') // 홈은 최신순이라 마지막이 가장 오래된 것
+})

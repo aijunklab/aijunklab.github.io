@@ -63,3 +63,15 @@ test('공 세 개: 바닥이나 노트북 윗면에 얹혀 있고 노트북 몸�
     let inRoot = false; s.root.traverse((o) => { if (o === b.mesh) inRoot = true }); assert.ok(inRoot)
   }
 })
+
+test('책상 위 체육 도구: 초시계는 노트북 위에, 접시콘은 바닥에 얹힌다', () => {
+  const s = buildScene()
+  const top = box(s.laptopBase).max.y
+  assert.ok(Math.abs(box(s.props.stopwatch).min.y - top) < 2e-3, `초시계 ${box(s.props.stopwatch).min.y}`)
+  assert.ok(Math.abs(box(s.props.cones).min.y) < 2e-3, `콘 ${box(s.props.cones).min.y}`)
+  for (const b of s.balls) {
+    b.mesh.updateWorldMatrix(true, false)
+    const bb = new THREE.Box3().setFromObject(b.mesh, true)
+    for (const p of Object.values(s.props)) assert.ok(!bb.intersectsBox(box(p)), `${b.kind}와 소품이 겹친다`)
+  }
+})
