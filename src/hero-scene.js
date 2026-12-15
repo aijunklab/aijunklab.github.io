@@ -94,13 +94,31 @@ function buildLaptop(screen) {
   return { group: L, base, screen: scr }
 }
 
+// 키치한 소품: 인형 둘레의 농구공·배구공·축구공. 누르면 hero.js가 홈페이지 위로 꺼내 튕긴다
+export const BALLS = [
+  { kind: 'basket', r: 0.13, color: '#e8742c', at: [-1.12, 0, 0.5] },
+  { kind: 'volley', r: 0.115, color: '#f4f1e6', at: [-0.6, 'deck', 0.3] },
+  { kind: 'soccer', r: 0.12, color: '#ffffff', at: [1.13, 0, 0.62] },
+]
+
+/** skin(kind)은 공 재질(텍스처). 없으면 단색 */
+function buildBalls(skin) {
+  return BALLS.map(({ kind, r, color, at: [x, y, z] }) => {
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(r, 32, 24), skin?.(kind) ?? mat(color))
+    mesh.position.set(x, (y === 'deck' ? BASE_H * LAPTOP_SCALE : y) + r, z)
+    mesh.rotation.set(0.4, x, 0.2) // 무늬가 정면으로만 보이지 않게
+    return { kind, r, mesh }
+  })
+}
+
 /** 노트북 + 인형 배치(확정 시안 v12와 같은 자리) */
-export function buildScene({ logo, screen } = {}) {
+export function buildScene({ logo, screen, ballSkin } = {}) {
   const root = new THREE.Group()
   const laptop = buildLaptop(screen); laptop.group.scale.setScalar(LAPTOP_SCALE); root.add(laptop.group)
   const fig = buildFigure(logo)
   fig.root.position.set(0.62, BASE_H * LAPTOP_SCALE, 0.42); fig.root.rotation.y = -0.25; root.add(fig.root)
-  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.55).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#1c2f4a', transparent: true, opacity: 0.08, depthWrite: false }))
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.55).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#1a1a1e', transparent: true, opacity: 0.07, depthWrite: false }))
   shadow.position.set(0, 0.002, 0.02); root.add(shadow)
-  return { ...fig, figure: fig.root, root, screen: laptop.screen, laptopBase: laptop.base, laptopScale: LAPTOP_SCALE }
+  const balls = buildBalls(ballSkin); for (const b of balls) root.add(b.mesh)
+  return { ...fig, balls, figure: fig.root, root, screen: laptop.screen, laptopBase: laptop.base, laptopScale: LAPTOP_SCALE }
 }

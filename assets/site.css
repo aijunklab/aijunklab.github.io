@@ -1,7 +1,7 @@
 :root {
   /* 로고 팔레트: 검정 잉크 + 흰 스티커 + 주황 점. 모눈은 회색 연필선 */
-  --paper:#f7f2e9; --grid:#e4d8c4; --grid-fine:#efe8dc; --ink:#1a1a1e; --soft:#5d5d64;
-  --label:#ffffff; --tool:#2f5d8a; --play:#c8622a; --shot:#efe8dc; --rule:#a8a8a2; --dot:#f07a2a;
+  --paper:#f6f6f4; --grid:#e1e1dc; --grid-fine:#ededea; --ink:#1a1a1e; --soft:#5d5d64;
+  --label:#ffffff; --tool:#2f5d8a; --play:#c8622a; --shot:#ededea; --rule:#a8a8a2; --dot:#f07a2a;
   /* 모눈 굵은 선이 글자를 가로지르지 않게 글자 둘레를 종이색으로 비운다 */
   --halo:0 0 3px var(--paper),0 0 6px var(--paper),0 0 10px var(--paper),0 0 14px var(--paper);
   --serif:'Black Han Sans',sans-serif; /* 제목 글꼴. 이름은 예전 명조 시절 그대로 */

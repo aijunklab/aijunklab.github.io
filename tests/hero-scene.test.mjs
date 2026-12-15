@@ -51,3 +51,15 @@ test('노트북 화면 면을 내보낸다 (눌러서 작품 열기)', () => {
   const s = buildScene()
   assert.equal(s.screen.geometry.type, 'PlaneGeometry')
 })
+
+test('공 세 개: 바닥이나 노트북 윗면에 얹혀 있고 노트북 몸체를 파고들지 않는다', () => {
+  const s = buildScene()
+  assert.deepEqual(s.balls.map((b) => b.kind).sort(), ['basket', 'soccer', 'volley'])
+  const top = box(s.laptopBase).max.y, laptop = box(s.laptopBase)
+  for (const b of s.balls) {
+    b.mesh.updateWorldMatrix(true, false); const bb = new THREE.Box3().setFromObject(b.mesh, true), bottom = bb.min.y // 돌린 공은 정점 기준(precise)으로 잰다
+    assert.ok(Math.abs(bottom) < 1e-3 || Math.abs(bottom - top) < 1e-3, `${b.kind} 바닥 ${bottom}`)
+    if (Math.abs(bottom) < 1e-3) assert.ok(!bb.intersectsBox(laptop), `${b.kind}가 노트북을 파고든다`)
+    let inRoot = false; s.root.traverse((o) => { if (o === b.mesh) inRoot = true }); assert.ok(inRoot)
+  }
+})

@@ -2,6 +2,7 @@
 // 정지 그림(.hero-still)이 먼저 떠 있다가 첫 3D 장면이 그려지면 맞바꾼다. WebGL이 없거나 움직임 줄이기면 정지 그림 그대로.
 import * as THREE from 'three'
 import { buildScene } from './hero-scene.js'
+import { stepBall, resting } from './bounce.js'
 
 const KIND = { tool: ['교사 도구', '#2f5d8a'], play: ['딴짓', '#c8622a'] }
 
@@ -18,6 +19,95 @@ function badge(_color, w) {
   img.onload = () => { c.getContext('2d').drawImage(img, 0, 0, 440, 352); tex.needsUpdate = true }
   img.src = '/assets/brand/logo.png'
   return mesh
+}
+
+/** 공 무늬: 구 표면 방향(d)마다 색을 정해 정거방형 텍스처로 그린다 */
+const ICO = (() => { const p = (1 + Math.sqrt(5)) / 2, v = []; for (const a of [-1, 1]) for (const b of [-p, p]) v.push([0, a, b], [a, b, 0], [b, 0, a]); return v.map((x) => { const l = Math.hypot(...x); return x.map((c) => c / l) }) })()
+const RGB = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16))
+const PAINT = {
+  basket([x, y, z]) {
+    const w = 0.035, seam = Math.abs(y) < w || Math.abs(x) < w || Math.abs(Math.abs(z) - 0.72) < w
+    return seam ? '#231a14' : '#e8742c'
+  },
+  soccer(d) {
+    const near = Math.max(...ICO.map((c) => c[0] * d[0] + c[1] * d[1] + c[2] * d[2]))
+    return near > 0.948 ? '#1d1d21' : near > 0.94 ? '#8a8a8a' : '#ffffff'
+  },
+  volley([x, y, z]) {
+    const a = [Math.abs(x), Math.abs(y), Math.abs(z)], k = a.indexOf(Math.max(...a))
+    const t = [y, z, x][k] / Math.max(a[k], 1e-6) // 그 면 안에서 띠 방향 좌표(-1..1)
+    if (Math.abs(Math.abs(t) - 0.34) < 0.03) return '#6b6b6b'
+    return t < -0.34 ? '#f2c230' : t > 0.34 ? '#2a5db0' : '#fbfaf5'
+  },
+}
+function ballSkin(kind) {
+  const W = 512, H = 256, c = document.createElement('canvas'); c.width = W; c.height = H
+  const g = c.getContext('2d'), img = g.createImageData(W, H)
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    const lon = (i / W) * 2 * Math.PI, lat = Math.PI * (0.5 - j / H) // three.js SphereGeometry의 uv와 같은 방향
+    const d = [-Math.cos(lon) * Math.cos(lat), Math.sin(lat), Math.sin(lon) * Math.cos(lat)]
+    const [r, gg, b] = RGB(PAINT[kind](d)), o = (j * W + i) * 4
+    img.data[o] = r; img.data[o + 1] = gg; img.data[o + 2] = b; img.data[o + 3] = 255
+  }
+  g.putImageData(img, 0, 0)
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace
+  return new THREE.MeshLambertMaterial({ map: tex })
+}
+
+/** 홈페이지 전체를 덮는 투명 캔버스. 3D에서 꺼낸 공이 여기서 튀다가 멈추면 제자리로 돌아간다 */
+function pageBalls(onHome) {
+  const canvas = document.createElement('canvas')
+  canvas.setAttribute('aria-hidden', 'true')
+  Object.assign(canvas.style, { position: 'fixed', inset: '0', width: '100%', height: '100%', pointerEvents: 'none', zIndex: '40' })
+  let renderer = null, raf = 0, last = 0
+  const scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(0, 1, 0, -1, -1000, 1000)
+  scene.add(new THREE.HemisphereLight('#ffffff', '#d8d8d4', 1.8))
+  const sun = new THREE.DirectionalLight('#ffffff', 1.5); sun.position.set(300, 500, 600); scene.add(sun)
+  const flying = []
+  const size = () => {
+    const w = innerWidth, h = innerHeight
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75)); renderer.setSize(w, h, false)
+    cam.right = w; cam.bottom = -h; cam.updateProjectionMatrix()
+    return { w, h }
+  }
+  const frame = (now) => {
+    raf = 0
+    const dt = Math.min((now - last) / 1000, 1 / 30); last = now
+    const box = size()
+    for (const f of [...flying]) {
+      f.age += dt
+      if (f.leaving === null) {
+        stepBall(f.b, dt, box)
+        f.still = resting(f.b, box) ? f.still + dt : 0
+        if (f.still > 1.2 || f.age > 14) f.leaving = 0
+      } else f.leaving += dt
+      const k = f.leaving === null ? 1 : Math.max(0, 1 - f.leaving / 0.3)
+      f.mesh.position.set(f.b.x, -f.b.y, 0); f.mesh.scale.setScalar(f.b.r * k)
+      f.mesh.rotation.set(f.tilt, f.age * 0.6, f.b.rot)
+      if (k === 0) { scene.remove(f.mesh); flying.splice(flying.indexOf(f), 1); onHome(f.kind) }
+    }
+    renderer.render(scene, cam)
+    if (flying.length) raf = requestAnimationFrame(frame)
+    else canvas.remove()
+  }
+  // 날아다니는 공을 누르면 다시 차올린다(아래 페이지 클릭은 막지 않는다)
+  addEventListener('pointerdown', (e) => {
+    for (const f of flying) {
+      if (f.leaving !== null || Math.hypot(e.clientX - f.b.x, e.clientY - f.b.y) > f.b.r * 1.3) continue
+      f.b.vy = -1500 - Math.random() * 500; f.b.vx = (f.b.x - e.clientX) * 12 + (Math.random() - 0.5) * 900; f.still = 0; f.age = Math.min(f.age, 6)
+    }
+  })
+  return {
+    hit: (x, y) => flying.some((f) => Math.hypot(x - f.b.x, y - f.b.y) <= f.b.r * 1.3),
+    launch(kind, material, x, y, r) {
+      if (!renderer) { try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, canvas }) } catch { onHome(kind); return } }
+      if (!canvas.isConnected) document.body.append(canvas)
+      const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 24), material); scene.add(mesh)
+      const dir = x < innerWidth * 0.75 ? -1 : 1
+      flying.push({ kind, mesh, tilt: 0.4, age: 0, still: 0, leaving: null, b: { x, y, r, rot: 0, vx: dir * (500 + Math.random() * 700) * (Math.random() < 0.3 ? -1 : 1), vy: -1400 - Math.random() * 500 } })
+      if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame) }
+    },
+  }
 }
 
 /** 노트북 화면: 작품 라벨 한 장이 화면 전체. 몇 초마다 다음 작품으로 */
@@ -58,9 +148,9 @@ export async function startHero(host) {
   const works = await fetch('/works.json').then((r) => r.json()).then((l) => l.sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3)).catch(() => [])
   const labels = screenLabels(works)
   const scene = new THREE.Scene()
-  scene.add(new THREE.HemisphereLight('#ffffff', '#c6d8c3', 1.8))
+  scene.add(new THREE.HemisphereLight('#ffffff', '#d8d8d4', 1.8))
   const sun = new THREE.DirectionalLight('#ffffff', 1.5); sun.position.set(2.5, 4, 3.5); scene.add(sun)
-  const s = buildScene({ logo: badge, screen: labels.material })
+  const s = buildScene({ logo: badge, screen: labels.material, ballSkin })
   const pivot = new THREE.Group(); pivot.add(s.root); scene.add(pivot)
 
   let renderer
@@ -83,8 +173,10 @@ export async function startHero(host) {
     const r = renderer.domElement.getBoundingClientRect()
     ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1)
     ray.setFromCamera(ndc, cam)
-    let o = ray.intersectObjects([s.screen, s.figure], true)[0]?.object
+    let o = ray.intersectObjects([s.screen, s.figure, ...s.balls.filter((b) => b.mesh.visible).map((b) => b.mesh)], true)[0]?.object
     if (o === s.screen) return 'screen'
+    const ball = s.balls.find((b) => b.mesh === o)
+    if (ball) return ball
     for (; o; o = o.parent) if (o === s.figure) return 'figure'
     return null
   }
@@ -103,7 +195,20 @@ export async function startHero(host) {
     const hit = pick(e)
     if (hit === 'screen') document.querySelector(`[data-open="w-${labels.current()}"]`)?.click()
     else if (hit === 'figure' && t - hopAt > HOP_SEC) hopAt = t
+    else if (hit?.mesh) throwBall(hit)
   })
+
+  // 공을 누르면 3D에서 사라지고 같은 자리·같은 크기로 홈페이지 위에 나타나 튄다
+  const page = pageBalls((kind) => { const b = s.balls.find((x) => x.kind === kind); b.mesh.visible = true; b.popAt = t; wake() })
+  const v = new THREE.Vector3(), side = new THREE.Vector3()
+  function throwBall(b) {
+    const r = renderer.domElement.getBoundingClientRect()
+    b.mesh.getWorldPosition(v); side.setFromMatrixColumn(cam.matrixWorld, 0).multiplyScalar(b.r).add(v)
+    const px = (p) => { p.project(cam); return [r.left + ((p.x + 1) / 2) * r.width, r.top + ((1 - p.y) / 2) * r.height] }
+    const [x, y] = px(v.clone()), [sx] = px(side)
+    b.mesh.visible = false
+    page.launch(b.kind, b.mesh.material, x, y, Math.max(8, Math.abs(sx - x)))
+  }
 
   // 고개가 마우스를 따라 돌아본다. 마우스가 창 밖으로 나가면 정면으로
   let lookX = 0, lookY = 0
@@ -136,6 +241,7 @@ export async function startHero(host) {
       s.figure.position.y = baseY
       s.waveArm.rotation.z = t % 6 < 2 ? Math.sin(t * 7) * 0.25 : 0 // 6초마다 2초 손 흔들기
     }
+    for (const b of s.balls) { const p = b.popAt === undefined ? 1 : Math.min(1, (t - b.popAt) / 0.35); b.mesh.scale.setScalar(p < 1 ? Math.sin(p * Math.PI * 0.5) * (1 + 0.25 * Math.sin(p * Math.PI)) : 1) }
     renderer.render(scene, cam)
     // 첫 장면이 그려진 뒤에 정지 그림과 맞바꾼다(그 전까지는 정지 그림이 자리를 지킨다)
     if (!shown) { shown = true; host.classList.add('live') }
