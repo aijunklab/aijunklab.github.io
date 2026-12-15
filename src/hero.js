@@ -3,6 +3,7 @@
 import * as THREE from 'three'
 import { buildScene } from './hero-scene.js'
 import { stepBall, resting } from './bounce.js'
+import { paint } from './ball-skins.js'
 
 const KIND = { tool: ['교사 도구', '#2f5d8a'], play: ['딴짓', '#c8622a'] }
 
@@ -21,37 +22,20 @@ function badge(_color, w) {
   return mesh
 }
 
-/** 공 무늬: 구 표면 방향(d)마다 색을 정해 정거방형 텍스처로 그린다 */
-const ICO = (() => { const p = (1 + Math.sqrt(5)) / 2, v = []; for (const a of [-1, 1]) for (const b of [-p, p]) v.push([0, a, b], [a, b, 0], [b, 0, a]); return v.map((x) => { const l = Math.hypot(...x); return x.map((c) => c / l) }) })()
-const RGB = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16))
-const PAINT = {
-  basket([x, y, z]) {
-    const w = 0.035, seam = Math.abs(y) < w || Math.abs(x) < w || Math.abs(Math.abs(z) - 0.72) < w
-    return seam ? '#231a14' : '#e8742c'
-  },
-  soccer(d) {
-    const near = Math.max(...ICO.map((c) => c[0] * d[0] + c[1] * d[1] + c[2] * d[2]))
-    return near > 0.948 ? '#1d1d21' : near > 0.94 ? '#8a8a8a' : '#ffffff'
-  },
-  volley([x, y, z]) {
-    const a = [Math.abs(x), Math.abs(y), Math.abs(z)], k = a.indexOf(Math.max(...a))
-    const t = [y, z, x][k] / Math.max(a[k], 1e-6) // 그 면 안에서 띠 방향 좌표(-1..1)
-    if (Math.abs(Math.abs(t) - 0.34) < 0.03) return '#6b6b6b'
-    return t < -0.34 ? '#f2c230' : t > 0.34 ? '#2a5db0' : '#fbfaf5'
-  },
-}
+/** 공 무늬(src/ball-skins.js)를 색 텍스처와 높이(bump) 텍스처로 굽는다. 정거방형 = three.js SphereGeometry의 uv */
 function ballSkin(kind) {
-  const W = 512, H = 256, c = document.createElement('canvas'); c.width = W; c.height = H
-  const g = c.getContext('2d'), img = g.createImageData(W, H)
+  const W = 512, H = 256
+  const make = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); return [c, g, g.createImageData(W, H)] }
+  const [cc, cg, ci] = make(), [hc, hg, hi] = make()
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-    const lon = (i / W) * 2 * Math.PI, lat = Math.PI * (0.5 - j / H) // three.js SphereGeometry의 uv와 같은 방향
-    const d = [-Math.cos(lon) * Math.cos(lat), Math.sin(lat), Math.sin(lon) * Math.cos(lat)]
-    const [r, gg, b] = RGB(PAINT[kind](d)), o = (j * W + i) * 4
-    img.data[o] = r; img.data[o + 1] = gg; img.data[o + 2] = b; img.data[o + 3] = 255
+    const lon = ((i + 0.5) / W) * 2 * Math.PI, lat = Math.PI * (0.5 - (j + 0.5) / H)
+    const { c, h } = paint[kind]([-Math.cos(lon) * Math.cos(lat), Math.sin(lat), Math.sin(lon) * Math.cos(lat)])
+    const o = (j * W + i) * 4, v = Math.round(h * 255)
+    ci.data.set([c[0], c[1], c[2], 255], o); hi.data.set([v, v, v, 255], o)
   }
-  g.putImageData(img, 0, 0)
-  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace
-  return new THREE.MeshLambertMaterial({ map: tex })
+  cg.putImageData(ci, 0, 0); hg.putImageData(hi, 0, 0)
+  const map = new THREE.CanvasTexture(cc); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4
+  return new THREE.MeshStandardMaterial({ map, bumpMap: new THREE.CanvasTexture(hc), bumpScale: kind === 'basket' ? 3 : 1.4, roughness: kind === 'basket' ? 0.78 : 0.42, metalness: 0 })
 }
 
 /** 홈페이지 전체를 덮는 투명 캔버스. 3D에서 꺼낸 공이 여기서 튀다가 멈추면 제자리로 돌아간다 */
