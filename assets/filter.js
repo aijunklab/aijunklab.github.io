@@ -2,7 +2,7 @@
 const buttons = document.querySelectorAll('.filters button')
 for (const b of buttons) b.addEventListener('click', () => {
   for (const x of buttons) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)) }
-  for (const t of document.querySelectorAll('article.tag')) t.hidden = b.dataset.f !== 'all' && t.dataset.k !== b.dataset.f
+  for (const t of document.querySelectorAll('article.tag:not(.next)')) t.hidden = b.dataset.f !== 'all' && t.dataset.k !== b.dataset.f
 })
 
 

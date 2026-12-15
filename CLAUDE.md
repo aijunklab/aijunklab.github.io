@@ -21,7 +21,7 @@
 - 방문 통계: `assets/filter.js`가 `window.goatcounter`가 있을 때만 설명창 열기(`open-<slug>`)와 실행·내려받기(`data-count`)를 센다. 통계는 aijunklab.goatcounter.com(쿠키 없음), 스크립트 태그는 `index.html` 머리에 있다.
 - `src/hero-scene.js`: 3D 모양(노트북+인형). 렌더러 없이 만들 수 있어 `tests/hero-scene.test.mjs`가 앞머리·정수리·앉은 높이·신발 높이·손 흔드는 팔 방향을 검사한다. `src/hero.js`: 렌더러·애니메이션·화면 라벨(works.json 최신 3개). 움직임 줄이기 설정이거나 WebGL이 없으면 `assets/hero-still.jpg`(흰 바탕으로 찍어 `mix-blend-mode:multiply`로 모눈이 비침)를 대신 보여 준다.
 - `demo/fitness/`: 배포하지 않는 체력단련 앱의 둘러보기 데모(가짜 DB, 학교 이름 가림). 직접 고치지 말고 `../체력단련 앱`에서 `npm run build:demo` 후 `demo/dist`를 통째로 복사한다. works.json의 `run.type: "demo"`는 "둘러보기" 버튼이 된다.
-- 연구실 기록 느낌: 카드마다 실험 번호(`EXP-001`이 가장 오래된 작품, 빌드가 `no`를 매김), 마스킹 테이프 한 조각, 상태 도장(배포 중 "검증 완료", 데모 "교내 한정"). 3D 책상에는 초시계·접시콘(`hero-scene.js`의 `buildProps`). 카드 하나에 장식은 이 셋만 두어 어수선하지 않게 한다.
+- 연구실 기록 느낌: 카드마다 실험 번호(`EXP-001`이 가장 오래된 작품, 빌드가 `no`를 매김). 만든 것 맨 뒤에는 늘 "연구 중" 카드(`renderNextCard`, 다음 번호·404 빈 화면·아이디어 보내기 → 문의 창)가 붙고 분류 거르기에 숨지 않는다(`article.tag.next`). 3D 책상에는 초시계·접시콘(`hero-scene.js`의 `buildProps`).
 - `assets/site.css`: 색은 맨 위 변수. 로고(`assets/brand/logo.png`)에 맞춘 키치한 톤: 검정 잉크·회색 모눈·흰 다이컷 스티커 카드(살짝 기울임)·제목은 Black Han Sans(`serifFontHref`, 이름만 예전 명조 시절)·큰 제목 끝 주황 점(`--dot`). 3D 인형 가슴에도 같은 로고(`src/hero.js`의 `badge`)를 붙이고, 인형을 바꾸면 `assets/hero-still.jpg`를 흰 바탕으로 다시 찍는다. 3D 화면 라벨 색(`src/hero.js`의 `KIND`)과 `tools/og.html`은 CSS 변수를 못 써서 hex를 직접 맞춘다.
 
 ## 작품 추가

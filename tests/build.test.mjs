@@ -25,7 +25,7 @@ test('카드 영역을 채우고 상세 페이지를 쓴다', () => {
   const r = build(root)
   assert.equal(r.cards, 4)
   assert.ok(existsSync(join(root, 'works/seat-draft/index.html')))
-  assert.equal(readFileSync(join(root, 'index.html'), 'utf8').match(/<article /g).length, 4)
+  assert.equal(readFileSync(join(root, 'index.html'), 'utf8').match(/<article class="tag" /g).length, 4) // 연구 중 카드(tag next)는 따로 센다
 })
 test('두 번 돌려도 같은 결과', () => {
   const root = site()
@@ -117,5 +117,14 @@ test('실험 번호는 가장 오래된 작품이 001', () => {
   const h = readFileSync(join(root, 'index.html'), 'utf8')
   const nos = [...h.matchAll(/class="exp">EXP-(\d{3})</g)].map((m) => m[1])
   assert.deepEqual([...nos].sort(), Array.from({ length: nos.length }, (_, i) => String(i + 1).padStart(3, '0')))
-  assert.equal(nos[nos.length - 1], '001') // 홈은 최신순이라 마지막이 가장 오래된 것
+  assert.equal(nos[nos.length - 2], '001') // 홈은 최신순이라 연구 중 카드 바로 앞이 가장 오래된 것
+})
+
+test('연구 중 카드는 작품 카드 맨 뒤에 항상 붙고 번호는 다음 번호', () => {
+  const root = site()
+  build(root)
+  const h = readFileSync(join(root, 'index.html'), 'utf8')
+  const n = [...h.matchAll(/class="exp">EXP-/g)].length
+  assert.match(h, new RegExp(`<article class="tag next"[\\s\\S]*EXP-${String(n).padStart(3, '0')}[\\s\\S]*<!-- works:end -->`))
+  assert.equal(h.lastIndexOf('<article class="tag"') < h.indexOf('<article class="tag next"'), true)
 })
