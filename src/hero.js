@@ -22,6 +22,31 @@ function badge(_color, w) {
   return mesh
 }
 
+/** 초시계 앞판: 남색 테 + 위쪽 빨간 띠 + 연두빛 액정에 기록 세 줄. 회사 로고 글자는 넣지 않는다 */
+function watchFace(w, h) {
+  const W = 496, H = Math.round((W * h) / w), c = document.createElement('canvas'); c.width = W; c.height = H
+  const g = c.getContext('2d')
+  const round = (x, y, rw, rh, r) => { g.beginPath(); g.roundRect(x, y, rw, rh, r); g.fill() }
+  g.fillStyle = '#1f2c52'; round(0, 0, W, H, 40)
+  g.fillStyle = '#c8322a'; round(28, 22, 150, 12, 6); round(W - 178, 22, 150, 12, 6)
+  g.fillStyle = '#e9edf5'; g.font = '700 22px sans-serif'; g.textBaseline = 'middle'
+  g.fillText('LAP', 36, 62); g.textAlign = 'right'; g.fillText('START', W - 36, 62); g.textAlign = 'left'
+  g.fillStyle = '#5d6f9e'; round(26, 88, W - 52, H - 116, 18)
+  g.fillStyle = '#b3bda5'; round(36, 98, W - 72, H - 136, 12)
+  // 액정 숫자: 굵은 고정폭에 테두리를 한 번 더 그어 멀리서도 획이 보이게. 작은 숫자(1/10000초)를 오른쪽 끝에 두고 큰 숫자를 그 왼쪽에
+  g.fillStyle = g.strokeStyle = '#1f281a'; g.textAlign = 'right'; g.lineJoin = 'round'
+  const rows = [["0:00'00", '0000', 46, 160], ["0:00'00", '0000', 46, 234], ["0:00'00", '0000', 66, 330]]
+  for (const [main, small, size, y] of rows) {
+    const sm = `700 ${Math.round(size * 0.72)}px Consolas, "Courier New", monospace`
+    g.font = sm; g.lineWidth = size * 0.06; g.strokeText(small, W - 48, y); g.fillText(small, W - 48, y)
+    const x = W - 48 - g.measureText(small).width - size * 0.18
+    g.font = `700 ${size}px Consolas, "Courier New", monospace`; g.lineWidth = size * 0.07; g.strokeText(main, x, y); g.fillText(main, x, y)
+  }
+  g.fillStyle = 'rgba(38,48,31,.22)'; g.fillRect(52, 192, W - 104, 3); g.fillRect(52, 268, W - 104, 3)
+  const { mesh } = decalMesh(c, w, h)
+  return mesh
+}
+
 /** 공 무늬(src/ball-skins.js)를 색 텍스처와 높이(bump) 텍스처로 굽는다. 정거방형 = three.js SphereGeometry의 uv */
 function ballSkin(kind) {
   const W = 512, H = 256
@@ -134,7 +159,7 @@ export async function startHero(host) {
   const scene = new THREE.Scene()
   scene.add(new THREE.HemisphereLight('#ffffff', '#d8d8d4', 1.8))
   const sun = new THREE.DirectionalLight('#ffffff', 1.5); sun.position.set(2.5, 4, 3.5); scene.add(sun)
-  const s = buildScene({ logo: badge, screen: labels.material, ballSkin })
+  const s = buildScene({ logo: badge, screen: labels.material, ballSkin, watchFace })
   const pivot = new THREE.Group(); pivot.add(s.root); scene.add(pivot)
 
   let renderer

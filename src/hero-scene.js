@@ -101,19 +101,35 @@ export const BALLS = [
   { kind: 'soccer', r: 0.12, color: '#ffffff', at: [1.13, 0, 0.62] },
 ]
 
-/** 체육 도구 소품: 노트북 위 초시계, 바닥에 쌓인 접시콘 세 장. 어수선하지 않게 딱 둘만 */
-function buildProps() {
+/** 체육 도구 소품: 노트북 위 초시계, 바닥에 쌓인 접시콘 세 장. 어수선하지 않게 딱 둘만.
+ * 초시계는 수업에서 실제로 쓰는 검은 디지털 스톱워치(액정 세 줄, 아래 은색 버튼 둘). watchFace(w, h)는 액정 판 그림(없으면 단색) */
+function buildProps(watchFace) {
   const deck = BASE_H * LAPTOP_SCALE
   const stopwatch = new THREE.Group()
-  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.03, 40), new THREE.MeshStandardMaterial({ color: '#c9ccd1', metalness: 0.6, roughness: 0.35 }))
-  body.position.y = 0.015; stopwatch.add(body)
-  const face = new THREE.Mesh(new THREE.CircleGeometry(0.06, 40).rotateX(-Math.PI / 2), mat('#fbfbf8')); face.position.y = 0.0305; stopwatch.add(face)
-  for (const [len, rot, w] of [[0.045, 0.6, 0.006], [0.03, 2.4, 0.008]]) {
-    const hand = new THREE.Mesh(new THREE.BoxGeometry(w, 0.002, len).translate(0, 0, -len / 2), mat('#1a1a1e')); hand.position.y = 0.032; hand.rotation.y = rot; stopwatch.add(hand)
+  const W = 0.15, D = 0.17, T = 0.022, R = 0.034
+  const outline = new THREE.Shape()
+  const w = W / 2, d = D / 2 // 둥근 모서리 직사각형
+  outline.moveTo(-w + R, -d); outline.lineTo(w - R, -d); outline.quadraticCurveTo(w, -d, w, -d + R)
+  outline.lineTo(w, d - R); outline.quadraticCurveTo(w, d, w - R, d); outline.lineTo(-w + R, d)
+  outline.quadraticCurveTo(-w, d, -w, d - R); outline.lineTo(-w, -d + R); outline.quadraticCurveTo(-w, -d, -w + R, -d)
+  const bodyGeo = new THREE.ExtrudeGeometry(outline, { depth: T, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.006, bevelSegments: 3, curveSegments: 10 })
+  bodyGeo.rotateX(-Math.PI / 2).translate(0, 0.004, 0)
+  const body = new THREE.Mesh(bodyGeo, new THREE.MeshStandardMaterial({ color: '#1c1d21', roughness: 0.55 })); stopwatch.add(body)
+  const top = T + 0.0085
+  const face = watchFace?.(0.124, 0.12) ?? new THREE.Mesh(new THREE.PlaneGeometry(0.124, 0.12), mat('#a9b39c'))
+  face.rotation.x = -Math.PI / 2; face.position.set(0, top, -0.014); stopwatch.add(face)
+  const silver = new THREE.MeshStandardMaterial({ color: '#d4d7dc', metalness: 0.7, roughness: 0.3 })
+  for (const x of [-0.034, 0.034]) {
+    const btn = new THREE.Mesh(new THREE.CylinderGeometry(0.0125, 0.0135, 0.008, 24), silver); btn.position.set(x, top + 0.003, 0.062); stopwatch.add(btn)
   }
-  const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.03, 16).rotateX(Math.PI / 2), mat('#2a2a2e')); crown.position.set(0, 0.015, -0.09); stopwatch.add(crown)
-  const accent = new THREE.Mesh(new THREE.TorusGeometry(0.062, 0.006, 8, 40).rotateX(Math.PI / 2), mat('#f07a2a')); accent.position.y = 0.031; stopwatch.add(accent)
-  stopwatch.position.set(-0.2, deck, 0.33); stopwatch.rotation.y = 0.5; stopwatch.scale.setScalar(1.3)
+  for (const x of [-0.042, 0.042]) {
+    const side = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.012, 0.012), mat('#2c2d33')); side.position.set(x, 0.016, -D / 2 - 0.004); stopwatch.add(side)
+  }
+  const loop = new THREE.Mesh(new THREE.TorusGeometry(0.012, 0.0045, 8, 20).rotateX(Math.PI / 2), mat('#2c2d33')); loop.position.set(0, 0.016, -D / 2 - 0.013); stopwatch.add(loop)
+  // 누워 있으면 카메라 높이에서 액정이 안 보여서, 버튼 쪽 모서리로 세워 뒤로 25도 기대 놓는다
+  stopwatch.rotation.set(Math.PI / 2 - 0.44, 0.45, 0, 'YXZ'); stopwatch.scale.setScalar(1.45)
+  stopwatch.position.set(-0.2, 0, 0.3)
+  stopwatch.position.y = deck - new THREE.Box3().setFromObject(stopwatch).min.y
 
   const cones = new THREE.Group()
   ;['#f07a2a', '#f2c230', '#f07a2a'].forEach((c, i) => {
@@ -137,7 +153,7 @@ function buildBalls(skin) {
 }
 
 /** 노트북 + 인형 배치(확정 시안 v12와 같은 자리) */
-export function buildScene({ logo, screen, ballSkin } = {}) {
+export function buildScene({ logo, screen, ballSkin, watchFace } = {}) {
   const root = new THREE.Group()
   const laptop = buildLaptop(screen); laptop.group.scale.setScalar(LAPTOP_SCALE); root.add(laptop.group)
   const fig = buildFigure(logo)
@@ -145,6 +161,6 @@ export function buildScene({ logo, screen, ballSkin } = {}) {
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.55).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#1a1a1e', transparent: true, opacity: 0.07, depthWrite: false }))
   shadow.position.set(0, 0.002, 0.02); root.add(shadow)
   const balls = buildBalls(ballSkin); for (const b of balls) root.add(b.mesh)
-  const props = buildProps(); for (const p of Object.values(props)) root.add(p)
+  const props = buildProps(watchFace); for (const p of Object.values(props)) root.add(p)
   return { ...fig, balls, props, figure: fig.root, root, screen: laptop.screen, laptopBase: laptop.base, laptopScale: LAPTOP_SCALE }
 }
