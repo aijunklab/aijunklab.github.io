@@ -27,7 +27,7 @@ a:focus-visible, button:focus-visible, #stage:focus-visible { outline:2px solid 
 h1, h2, .soon { text-shadow:var(--halo) }
 .hero h1 { font-family:var(--serif); font-weight:700; font-size:clamp(34px,4.2vw,70px); line-height:1.12; letter-spacing:-.035em; margin:0 }
 .hero h1 span { display:block; white-space:nowrap }
-#stage { height:min(72vh,640px); aspect-ratio:1.21; max-width:100%; justify-self:end; margin-right:-3%; position:relative; cursor:grab; user-select:none; -webkit-user-select:none }
+#stage { height:min(72vh,640px); aspect-ratio:1.21; max-width:100%; justify-self:end; margin-right:-3%; position:relative; cursor:grab; user-select:none; -webkit-user-select:none; touch-action:pan-y } /* 폰: 손가락 가로 끌기는 돌리기, 세로는 페이지 스크롤 (안 그러면 브라우저가 스크롤로 가로채 몇 픽셀 만에 끊겼다) */
 #stage canvas { display:block; position:relative; opacity:0; transition:opacity .5s ease }
 #stage.live canvas { opacity:1 }
 .hero-still { pointer-events:none; user-select:none; -webkit-user-drag:none; position:absolute; inset:0; width:100%; height:100%; object-fit:contain; display:block; mix-blend-mode:multiply; transition:opacity .5s ease } /* 흰 바탕으로 찍어 두어 모눈이 비쳐 보인다 */

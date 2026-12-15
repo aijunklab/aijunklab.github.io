@@ -191,6 +191,7 @@ export async function startHero(host) {
   }
   let dragX = null, downX = 0, downY = 0, yaw = REST, vel = 0
   host.addEventListener('pointerdown', (e) => { dragX = downX = e.clientX; downY = e.clientY; host.setPointerCapture(e.pointerId) })
+  host.addEventListener('pointercancel', () => { dragX = null }) // 세로로 끌어 스크롤이 되면 브라우저가 끊는다. 끌기 상태가 남지 않게
   let hover = null // 마우스가 올라간 곳은 그리는 김에 한 번만 따진다(움직일 때마다 3D 판정을 하면 버벅인다)
   host.addEventListener('pointermove', (e) => {
     if (dragX === null) { if (e.pointerType === 'mouse') hover = e; return }
