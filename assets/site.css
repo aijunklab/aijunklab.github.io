@@ -44,7 +44,7 @@ h1, h2, .soon { text-shadow:var(--halo) }
 .filters button { font:inherit; font-size:14px; font-weight:600; color:var(--ink); background:var(--paper); border:0; box-shadow:inset 0 0 0 1px var(--rule); padding:8px 14px; cursor:pointer; display:flex; align-items:center; gap:8px }
 .filters button i { width:16px; height:5px; display:inline-block }
 .filters button.on { background:var(--ink); color:var(--label); box-shadow:none }
-.works .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:26px }
+.works .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:26px; align-items:start } /* 옆 카드가 길어도 늘어나 아래가 비지 않게 */
 .tag { background:var(--label); box-shadow:0 1px 0 #00000014, 0 8px 18px -14px #1a1a1e55 }
 .tag[hidden] { display:none }
 .strip { height:6px }
@@ -272,7 +272,7 @@ kbd { font-family:inherit; font-size:.86em; font-weight:700; color:var(--ink); p
 /* 연구 중 카드: 아직 없는 실험. 점선 테두리와 빗금 친 빈 화면에 404 */
 .works .grid .tag.next { background:transparent; box-shadow:none; outline:2px dashed var(--rule); outline-offset:-2px }
 .tag.next .strip { background:repeating-linear-gradient(-45deg, var(--ink) 0 10px, var(--dot) 10px 20px); opacity:.85 }
-.shot.lost { display:grid; place-content:center; justify-items:center; gap:6px; border-radius:6px;
+.shot.lost { display:grid; place-content:center; justify-items:center; gap:6px; border-radius:6px; aspect-ratio:16/10; min-height:0; overflow:hidden;
   background:repeating-linear-gradient(-45deg, transparent 0 9px, rgba(26,26,30,.05) 9px 11px), var(--label) }
 .shot.lost b { font-family:var(--serif); font-weight:400; font-size:clamp(56px, 9cqw, 84px); line-height:1; color:var(--ink); letter-spacing:.02em }
 .shot.lost span { font-size:13px; color:var(--soft) }
