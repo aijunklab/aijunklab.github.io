@@ -280,3 +280,12 @@ kbd { font-family:inherit; font-size:.86em; font-weight:700; color:var(--ink); p
 .live-dot::before { content:""; display:inline-block; width:7px; height:7px; margin-right:6px; vertical-align:1px; background:var(--dot); border-radius:50% }
 @media (prefers-reduced-motion: no-preference) { .live-dot::before { animation:blink 1.4s steps(2, jump-none) infinite } }
 @keyframes blink { 50% { opacity:.15 } }
+
+/* 바닥글: 로고 + 소개 한 덩어리, 오른쪽 링크는 한 줄로. 높이를 줄여 휑하지 않게 */
+.foot-in { padding:24px 44px 26px; align-items:center }
+.foot-brand { display:flex; align-items:center; gap:18px }
+.foot-brand img { width:76px; height:auto; flex:none }
+.foot-brand p { margin:0 }
+.contact { flex-direction:row; flex-wrap:wrap; justify-content:flex-end; align-items:baseline; column-gap:22px; row-gap:6px }
+.contact p { flex-basis:100%; text-align:right; margin:0 }
+@media (max-width:860px) { .foot-in { padding:22px 18px 28px; gap:18px } .contact { justify-content:flex-start } .contact p { text-align:left } }
