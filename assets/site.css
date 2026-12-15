@@ -39,7 +39,7 @@ h1, h2, .soon { text-shadow:var(--halo) }
 /* 제목 밑 굵은 줄. 메뉴로 이 칸에 도착하면 왼쪽부터 다시 그어진다 */
 .works-head::after { content:""; position:absolute; left:0; right:0; bottom:0; height:2px; background:var(--ink); transform-origin:left }
 .works { scroll-margin-top:12px }
-.works h2 { font-family:var(--serif); font-size:31px; letter-spacing:-.03em; margin:0 }
+.works h2 { font-family:var(--serif); font-size:34px; letter-spacing:-.03em; margin:0 }
 .filters { display:flex; gap:6px }
 .filters button { font:inherit; font-size:14px; font-weight:600; color:var(--ink); background:var(--paper); border:0; box-shadow:inset 0 0 0 1px var(--rule); padding:8px 14px; cursor:pointer; display:flex; align-items:center; gap:8px }
 .filters button i { width:16px; height:5px; display:inline-block }
@@ -243,6 +243,7 @@ kbd { font-family:inherit; font-size:.86em; font-weight:700; color:var(--ink); p
 
 /* 로고 맛: 제목은 뭉툭한 굵은 글씨 한 굵기뿐이라 가짜 굵게를 막고, 큰 제목 끝에 로고의 주황 점을 찍는다 */
 .hero h1, .works h2, .detail h1, .lost h1, .note h1, .sheet .s-in > h2, .how h3, .install h2 { font-weight:400; letter-spacing:-.01em }
+.works-head h2 { font-family:'Pretendard',sans-serif; font-weight:800; letter-spacing:-.04em } /* 섹션 제목(만든 것·노트)은 본문 글꼴의 굵은 굵기: Black Han Sans는 너무 두꺼웠다 */
 .works-head h2::after, .hero h1 span:last-child::after { content:""; display:inline-block; width:.22em; height:.22em; margin-left:.08em; background:var(--dot) }
 
 /* 작품 카드는 손으로 붙인 다이컷 스티커: 둥근 모서리, 흰 테두리, 살짝씩 다른 각도 */
