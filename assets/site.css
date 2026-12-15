@@ -122,7 +122,7 @@ h1, h2, .soon { text-shadow:var(--halo) }
 .tag .name:hover { text-decoration-color:var(--ink) }
 .tag .name:focus-visible { outline:2px solid var(--tool); outline-offset:3px }
 .tag img.shot { cursor:pointer }
-.sheet { width:min(680px, calc(100vw - 32px)); max-height:calc(100svh - 48px); padding:0; border:0; background:var(--label); color:var(--ink); box-shadow:0 24px 60px rgba(26,26,30,.25); overflow:auto; overscroll-behavior:contain }
+.sheet { width:min(680px, calc(100vw - 32px)); max-width:none; max-height:calc(100svh - 48px); padding:0; border:0; background:var(--label); color:var(--ink); box-shadow:0 24px 60px rgba(26,26,30,.25); overflow:auto; overscroll-behavior:contain }
 .sheet::backdrop { background:rgba(26,26,30,.45) }
 .sheet .strip { height:8px; position:sticky; top:0; z-index:1 }
 .sheet > form { position:sticky; top:8px; height:0; z-index:1; text-align:right }
@@ -214,7 +214,7 @@ kbd { font-family:inherit; font-size:.86em; font-weight:700; color:var(--ink); p
 .c-field { display:grid; gap:8px }
 .c-field > span, .c-kinds legend { font-size:14px; font-weight:700 }
 .c-field small { font-weight:400; color:var(--soft) }
-.c-form select, .c-form textarea, .c-form input[type=email] { font:inherit; font-size:15.5px; color:var(--ink); background:#fff; border:0; box-shadow:inset 0 0 0 1px var(--rule); padding:12px 14px; border-radius:0 }
+.c-form select, .c-form textarea, .c-form input[type=email] { font:inherit; font-size:16px; color:var(--ink); background:#fff; border:0; box-shadow:inset 0 0 0 1px var(--rule); padding:12px 14px; border-radius:0 }
 .c-form textarea { resize:vertical; min-height:150px }
 .c-form select:focus, .c-form textarea:focus, .c-form input:focus { outline:2px solid var(--tool); outline-offset:0 }
 .c-kinds { border:0; padding:0; margin:0; display:flex; flex-wrap:wrap; gap:8px }
@@ -292,3 +292,20 @@ kbd { font-family:inherit; font-size:.86em; font-weight:700; color:var(--ink); p
 .contact { flex-direction:row; flex-wrap:wrap; justify-content:flex-end; align-items:baseline; column-gap:22px; row-gap:6px }
 .contact p { flex-basis:100%; text-align:right; margin:0 }
 @media (max-width:860px) { .foot-in { padding:22px 18px 28px; gap:18px } .contact { justify-content:flex-start } .contact p { text-align:left } }
+
+/* 마우스를 올리면 누를 수 있다는 걸 보여 준다. 폰은 눌린 채로 남지 않게 마우스가 있을 때만 */
+@media (hover:hover) {
+  .act:hover { background:#3c3c44 }
+  .act.ghost:hover { background:var(--ink); color:var(--label) }
+  .filters button:not(.on):hover { box-shadow:inset 0 0 0 1.5px var(--ink) }
+}
+
+/* 폰 문의 창: 화면 양옆을 고르게 쓰고 내용 칸을 줄여 한 화면에 더 들어오게 */
+@media (max-width:600px) {
+  .sheet { width:calc(100vw - 24px); max-height:calc(100svh - 24px) }
+  .ask .s-in { padding-top:18px }
+  .ask .s-in > h2 { font-size:26px }
+  .c-note { margin-bottom:20px }
+  .c-form { gap:18px }
+  .c-form textarea { min-height:110px }
+}
