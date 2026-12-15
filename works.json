@@ -1,5 +1,24 @@
 [
   {
+    "slug": "lunch-race",
+    "name": "급식실 달리기",
+    "kind": "tool",
+    "date": "2026-12",
+    "wip": true,
+    "line": "급식 줄 순서를 픽셀 경주로 정하는 도구",
+    "problem": "급식 줄 순서와 1인 1역을 정할 때마다 먼저 고른 사람만 좋다는 불만이 나온다",
+    "attempt": "종을 울리면 반 아이들이 급식실까지 달리고 도착한 순서가 줄 순서가 된다. 그 순서대로 배식대에서 역할이나 청소 구역을 고른다",
+    "result": "아직 실험 중이에요. 교실에서 써 보면서 다듬고 있어요",
+    "run": {
+      "type": "web",
+      "url": "https://aijunklab.github.io/lunch-race/"
+    },
+    "reel": null,
+    "shot": "assets/shots/lunch-race.jpg",
+    "updated": "2026-12",
+    "usage": "급식 줄이나 역할을 정하는 날 교실 TV에 띄워요"
+  },
+  {
     "slug": "seat-draft",
     "name": "자리 드래프트",
     "kind": "tool",

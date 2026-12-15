@@ -135,3 +135,9 @@ test('연구 중 카드: 다음 번호 404 느낌 아이디어 보내기는 문�
   assert.doesNotMatch(h, /data-k=/) // 분류 거르기에 숨지 않는다
 })
 test('설명창에도 실험 번호', () => assert.match(renderCard({ ...web, no: 12 }), /class="s-kind">EXP-012/))
+test('실험 중 작품: 카드와 설명창에 실험 중 표시와 바뀔 수 있다는 안내', () => {
+  const h = renderCard({ ...web, wip: true })
+  assert.match(h, /class="wip"[^>]*>실험 중</)
+  assert.match(h, /아직 만드는 중이라 화면과 기능이 바뀔 수 있어요/)
+  assert.doesNotMatch(renderCard(web), /실험 중/)
+})
