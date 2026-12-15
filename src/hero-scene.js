@@ -126,10 +126,7 @@ function buildProps(watchFace) {
     const side = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.012, 0.012), mat('#2c2d33')); side.position.set(x, 0.016, -D / 2 - 0.004); stopwatch.add(side)
   }
   const loop = new THREE.Mesh(new THREE.TorusGeometry(0.012, 0.0045, 8, 20).rotateX(Math.PI / 2), mat('#2c2d33')); loop.position.set(0, 0.016, -D / 2 - 0.013); stopwatch.add(loop)
-  // 누워 있으면 카메라 높이에서 액정이 안 보여서, 버튼 쪽 모서리로 세워 뒤로 25도 기대 놓는다
-  stopwatch.rotation.set(Math.PI / 2 - 0.44, 0.45, 0, 'YXZ'); stopwatch.scale.setScalar(1.45)
-  stopwatch.position.set(-0.2, 0, 0.3)
-  stopwatch.position.y = deck - new THREE.Box3().setFromObject(stopwatch).min.y
+  stopwatch.position.set(-0.2, deck, 0.3); stopwatch.rotation.y = 0.45; stopwatch.scale.setScalar(1.45) // 책상에 눕혀 둔다(버튼 쪽이 앞)
 
   const cones = new THREE.Group()
   ;['#f07a2a', '#f2c230', '#f07a2a'].forEach((c, i) => {
