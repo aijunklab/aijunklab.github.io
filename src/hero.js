@@ -1,6 +1,8 @@
 // 첫 화면 3D: 렌더러·카메라·끌어서 돌리기·애니메이션. 모양은 hero-scene.js.
 // 정지 그림(.hero-still)이 먼저 떠 있다가 첫 3D 장면이 그려지면 맞바꾼다. WebGL이 없거나 움직임 줄이기면 정지 그림 그대로.
 import * as THREE from 'three'
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import { buildScene } from './hero-scene.js'
 import { stepBall, resting } from './bounce.js'
 import { paint } from './ball-skins.js'
@@ -154,12 +156,15 @@ export async function startHero(host) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
   if (reduced || !webglOk()) return // 정지 그림이 처음부터 떠 있으니 그대로 둔다
 
-  const works = await fetch('/works.json').then((r) => r.json()).then((l) => l.sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3)).catch(() => [])
+  const [works, figure] = await Promise.all([
+    fetch('/works.json').then((r) => r.json()).then((l) => l.sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3)).catch(() => []),
+    new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/assets/hero-figure.glb').then((g) => g.scene).catch(() => null), // 못 받으면 도형 인형
+  ])
   const labels = screenLabels(works)
   const scene = new THREE.Scene()
   scene.add(new THREE.HemisphereLight('#ffffff', '#d8d8d4', 1.8))
   const sun = new THREE.DirectionalLight('#ffffff', 1.5); sun.position.set(2.5, 4, 3.5); scene.add(sun)
-  const s = buildScene({ logo: badge, screen: labels.material, ballSkin, watchFace })
+  const s = buildScene({ logo: badge, screen: labels.material, ballSkin, watchFace, figure })
   const pivot = new THREE.Group(); pivot.add(s.root); scene.add(pivot)
 
   let renderer
@@ -246,10 +251,10 @@ export async function startHero(host) {
     const hop = (t - hopAt) / HOP_SEC
     if (hop < 1) {
       s.figure.position.y = baseY + Math.sin(Math.PI * hop) * 0.14
-      s.waveArm.rotation.z = Math.sin(t * 16) * 0.35
+      s.waveArm.rotation.z = (Math.sin(t * 8) - 1) * 0.14 // 바깥쪽으로만: + 방향은 손이 머리 쪽으로 간다
     } else {
       s.figure.position.y = baseY
-      s.waveArm.rotation.z = t % 6 < 2 ? Math.sin(t * 7) * 0.25 : 0 // 6초마다 2초 손 흔들기
+      s.waveArm.rotation.z = t % 6 < 2.8 ? (Math.cos((t % 6) * 4.5) - 1) * 0.12 : 0 // 6초마다 2.8초 천천히 손 흔들기(0에서 시작해 바깥으로)
     }
     for (const b of s.balls) { const p = b.popAt === undefined ? 1 : Math.min(1, (t - b.popAt) / 0.35); b.mesh.scale.setScalar(p < 1 ? Math.sin(p * Math.PI * 0.5) * (1 + 0.25 * Math.sin(p * Math.PI)) : 1) }
     renderer.render(scene, cam)

@@ -75,3 +75,21 @@ test('책상 위 체육 도구: 초시계는 노트북 위에, 접시콘은 바�
     for (const p of Object.values(s.props)) assert.ok(!bb.intersectsBox(box(p)), `${b.kind}와 소품이 겹친다`)
   }
 })
+
+test('GLB 인형: 뼈 이름으로 부품을 찾고, 팔·몸통은 뼈 위에 끼운 손잡이로 움직인다', () => {
+  const g = new THREE.Group()
+  const part = (name, parent, x = 0) => { const o = new THREE.Bone(); o.name = name; o.position.set(x, 0.25, 0); parent.add(o); return o }
+  const hips = part('hips', g), spine = part('spine', hips); part('SitLegs', g); part('SitShoe0', g); part('SitShoe1', g)
+  const head = part('head', spine), wave = part('upper_armL', spine, 0.155); part('upper_armR', spine, -0.155)
+  wave.quaternion.set(-0.21, -0.5, -0.5, 0.68).normalize() // 기울어진 쉬는 자세
+  const rest = wave.quaternion.clone()
+  const s = buildScene({ figure: g })
+  assert.equal(s.figure, g); assert.equal(s.head, head)
+  assert.equal(s.waveArm.children[0], wave); assert.equal(s.torso.children[0], spine)
+  assert.ok(s.waveArm.parent.position.x > 0.1 && wave.position.length() === 0) // 손잡이가 어깨 자리로
+  s.torso.position.y = 0.004 // hero.js가 절댓값으로 덮어써도
+  spine.updateWorldMatrix(true, false); assert.ok(spine.getWorldPosition(new THREE.Vector3()).y > 0.2) // 몸통이 엉덩이 속으로 내려앉지 않는다
+  s.waveArm.rotation.z = 0.3
+  assert.ok(wave.quaternion.equals(rest)) // 손잡이를 돌려도 뼈의 쉬는 자세는 그대로
+  assert.ok(s.shoes.every(Boolean) && s.restArm && s.seat)
+})

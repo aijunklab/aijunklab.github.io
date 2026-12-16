@@ -80,6 +80,21 @@ function buildFigure(logo) {
   return { root, torso, head, seat, shoes, waveArm, restArm }
 }
 
+/** 뼈 위에 빈 손잡이를 끼운다. 손잡이를 돌리면 부모(몸통) 축 기준으로 돈다(뼈 자체 회전은 기울어진 쉬는 자세라 덮어쓰면 안 된다).
+ *  뼈 자리는 바깥 묶음이 갖고 손잡이 위치는 0: hero.js가 torso.position.y를 절댓값으로 덮어써도 몸통이 내려앉지 않게 */
+function pivot(bone) {
+  const at = new THREE.Group(); at.position.copy(bone.position); bone.parent.add(at)
+  const p = new THREE.Group(); at.add(p); p.add(bone); bone.position.set(0, 0, 0)
+  return p
+}
+
+/** Blender에서 뼈대를 넣어 만든 인형(assets/hero-figure.glb, 원본 1브랜딩/hero-rig-web.blend). 부품은 뼈 이름으로 찾는다.
+ *  GLTFLoader가 이름에서 '.'을 지우므로 upper_arm.L → upper_armL. 앉은 다리(SitLegs)는 예전 도형 인형과 같은 치수 */
+export function figureFromGlb(g) {
+  const f = (n) => g.getObjectByName(THREE.PropertyBinding.sanitizeNodeName(n))
+  return { root: g, torso: pivot(f('spine')), head: f('head'), seat: f('SitLegs'), shoes: [f('SitShoe0'), f('SitShoe1')], waveArm: pivot(f('upper_arm.L')), restArm: pivot(f('upper_arm.R')) }
+}
+
 /** 거대한 노트북. screen = 화면 재질(텍스처가 없으면 단색) */
 function buildLaptop(screen) {
   const L = new THREE.Group(), W = 2.3, D = 1.45
@@ -149,11 +164,11 @@ function buildBalls(skin) {
   })
 }
 
-/** 노트북 + 인형 배치(확정 시안 v12와 같은 자리) */
-export function buildScene({ logo, screen, ballSkin, watchFace } = {}) {
+/** 노트북 + 인형 배치(확정 시안 v12와 같은 자리). figure = GLB 장면(없거나 못 받으면 도형 인형) */
+export function buildScene({ logo, screen, ballSkin, watchFace, figure } = {}) {
   const root = new THREE.Group()
   const laptop = buildLaptop(screen); laptop.group.scale.setScalar(LAPTOP_SCALE); root.add(laptop.group)
-  const fig = buildFigure(logo)
+  const fig = figure ? figureFromGlb(figure) : buildFigure(logo)
   fig.root.position.set(0.62, BASE_H * LAPTOP_SCALE, 0.42); fig.root.rotation.y = -0.25; root.add(fig.root)
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.55).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#1a1a1e', transparent: true, opacity: 0.07, depthWrite: false }))
   shadow.position.set(0, 0.002, 0.02); root.add(shadow)
