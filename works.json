@@ -1,5 +1,24 @@
 [
   {
+    "slug": "matchday",
+    "name": "매치데이",
+    "kind": "tool",
+    "date": "2026-12",
+    "wip": true,
+    "line": "학생 심판이 누른 점수가 체육관 전광판에 바로 뜨는 리그 도구",
+    "problem": "체육 리그를 하면 점수 적고 다음 대진 짜느라 선생님이 수업 내내 바쁘다",
+    "attempt": "아이들이 태블릿으로 심판을 보며 점수를 누르면 프로젝터 전광판에 바로 뜬다. 다음 경기와 심판은 빈 코트에 저절로 들어간다",
+    "result": "아직 실험 중이다. 리그전과 토너먼트 그리고 수행평가용 짝 바꾸기 리그를 수업에서 다듬고 있다",
+    "run": {
+      "type": "web",
+      "url": "https://aijunklab.github.io/matchday/"
+    },
+    "reel": null,
+    "shot": "assets/shots/matchday.jpg",
+    "updated": "2026-12",
+    "usage": "리그 수업 날 프로젝터에 전광판을 띄우고 심판에게 태블릿을 줘요"
+  },
+  {
     "slug": "lunch-race",
     "name": "급식실 달리기",
     "kind": "tool",
