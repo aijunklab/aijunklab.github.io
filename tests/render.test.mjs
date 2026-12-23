@@ -143,3 +143,9 @@ test('실험 중 작품: 실행 버튼 대신 눌리지 않는 실험 중 칸 (�
   assert.doesNotMatch(h, /class="wip"/)
   assert.doesNotMatch(renderCard(web), /실험 중/)
 })
+
+test('설치형은 앱 목록에서 제거하라고 안내한다', () => {
+  const dl = (url) => renderCard({ ...web, run: { type: 'download', url, size: '1MB' } })
+  assert.match(dl('https://x.kr/a-setup-1.0.0.exe'), /앱 목록에서 제거/)
+  assert.match(dl('https://x.kr/a-portable.exe'), /파일을 지우면 끝/)
+})
