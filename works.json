@@ -1,5 +1,24 @@
 [
   {
+    "slug": "clayshot",
+    "name": "클레이샷",
+    "kind": "tool",
+    "date": "2026-12",
+    "wip": true,
+    "line": "핸드폰을 총처럼 들고 큰 화면의 클레이를 맞히는 사격 수업",
+    "problem": "사격은 체육 시간에 배우고 싶어도 총도 사격장도 없어 해 보기 어렵다",
+    "attempt": "QR을 찍으면 앱 설치 없이 핸드폰이 총이 된다. 큰 화면을 겨누고 누르면 클레이가 날아오르고 한 번 더 누르면 발사된다. 실제 트랩 경기처럼 사대를 옮겨 가며 번갈아 쏜다",
+    "result": "아직 실험 중이다. 학생들과 시험해 보며 난이도와 조준을 다듬고 있다",
+    "run": {
+      "type": "web",
+      "url": "https://aijunklab.github.io/clayshot/"
+    },
+    "reel": null,
+    "shot": "assets/shots/clayshot.jpg",
+    "updated": "2026-12",
+    "usage": "사격 수업 날 큰 화면을 띄우고 조별로 핸드폰을 들고 사대에 서요"
+  },
+  {
     "slug": "gihannae",
     "name": "기한내",
     "kind": "tool",
