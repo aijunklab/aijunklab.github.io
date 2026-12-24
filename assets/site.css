@@ -125,11 +125,12 @@ h1, h2, .soon { text-shadow:var(--halo) }
 .sheet { width:min(680px, calc(100vw - 32px)); max-width:none; max-height:calc(100svh - 48px); padding:0; border:0; background:var(--label); color:var(--ink); box-shadow:0 24px 60px rgba(26,26,30,.25); overflow:auto; overscroll-behavior:contain }
 .sheet::backdrop { background:rgba(26,26,30,.45) }
 .sheet .strip { height:8px; position:sticky; top:0; z-index:1 }
-.sheet > form { position:sticky; top:8px; height:0; z-index:1; text-align:right }
-.sheet .x { all:unset; cursor:pointer; width:40px; height:40px; margin:8px 8px 0 0; text-align:center; font-size:26px; line-height:40px; color:var(--soft); background:var(--label) }
+/* × 줄은 폭 전체를 채운다: 상자만 띄우면 스크롤할 때 그림 모서리를 덮는다 */
+.sheet > form { position:sticky; top:8px; height:48px; z-index:1; text-align:right; background:var(--label) }
+.sheet .x { all:unset; cursor:pointer; width:40px; height:40px; margin:4px 8px 0 0; text-align:center; font-size:26px; line-height:40px; color:var(--soft); background:var(--label) }
 .sheet .x:hover { color:var(--ink) }
 .sheet .x:focus-visible { outline:2px solid var(--tool) }
-.s-in { padding:32px 40px 40px }
+.s-in { padding:0 40px 40px }
 .s-kind { font-size:13px; color:var(--soft); margin:0 }
 .sheet .s-in > h2 { font-family:var(--serif); text-shadow:none; font-size:34px; letter-spacing:-.03em; margin:6px 0 8px }
 .s-line { font-size:17px; color:var(--soft); margin:0 0 8px; word-break:keep-all }
@@ -143,7 +144,7 @@ h1, h2, .soon { text-shadow:var(--halo) }
 .sheet .install { margin-top:32px; word-break:keep-all }
 .sheet .install h2 { font-size:20px }
 @media (max-width:600px) {
-  .s-in { padding:26px 22px 30px }
+  .s-in { padding:0 22px 30px }
   .sheet .s-in > h2 { font-size:28px }
   .s-acts .act { flex:1 1 100%; white-space:nowrap } /* 옆 안내 글이 길면 버튼이 눌려 글자가 세로로 쌓였다 */
 }
@@ -230,7 +231,7 @@ kbd { font-family:inherit; font-size:.86em; font-weight:700; color:var(--ink); p
 .c-alt { margin:26px 0 0; font-size:13px; color:var(--soft) }
 .c-alt a { color:var(--soft) }
 @media (max-width:860px) { .nav { gap:18px; font-size:14px } }
-.ask .s-in > h2 { margin-top:28px }
+.ask .s-in > h2 { margin-top:0 }
 
 /* 메뉴로 이동: 미끄러지듯 내려가고, 도착한 칸의 제목 밑줄을 펜으로 긋듯 다시 그린다 */
 @media (prefers-reduced-motion: no-preference) {
@@ -303,7 +304,6 @@ kbd { font-family:inherit; font-size:.86em; font-weight:700; color:var(--ink); p
 /* 폰 문의 창: 화면 양옆을 고르게 쓰고 내용 칸을 줄여 한 화면에 더 들어오게 */
 @media (max-width:600px) {
   .sheet { width:calc(100vw - 24px); max-height:calc(100svh - 24px) }
-  .ask .s-in { padding-top:18px }
   .ask .s-in > h2 { font-size:26px }
   .c-note { margin-bottom:20px }
   .c-form { gap:18px }
