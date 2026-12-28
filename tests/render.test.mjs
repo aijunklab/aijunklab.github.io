@@ -44,6 +44,15 @@ test('상세: 문제/시도/결과 세 줄', () => {
   const h = renderDetail(web)
   for (const k of ['문제', '시도', '결과']) assert.match(h, new RegExp(`<dt>${k}</dt>`))
 })
+test('설치 안내는 내려받기 버튼 바로 아래, 카드에도 한 줄', () => {
+  const html = renderCard(dl)
+  const [card, sheet] = html.split('<dialog')
+  assert.match(card, /class="dl-help" data-open="w-/)
+  assert.ok(sheet.indexOf('s-acts') < sheet.indexOf('class="install"') && sheet.indexOf('class="install"') < sheet.indexOf('s-shot'))
+  assert.equal(html.match(/class="install"/g).length, 1)
+  assert.doesNotMatch(renderCard(web), /dl-help/)
+})
+
 test('상세: 설치형에만 설치 안내', () => {
   assert.match(renderDetail(dl), /추가 정보/)
   assert.doesNotMatch(renderDetail(web), /추가 정보/)

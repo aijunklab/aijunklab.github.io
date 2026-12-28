@@ -58,6 +58,9 @@ h1, h2, .soon { text-shadow:var(--halo) }
 .tag .in p { font-size:14px; color:var(--soft); margin:0; line-height:1.5 }
 .acts { display:flex; align-items:center; gap:16px; margin-top:16px }
 .act { flex:1; font-size:14px; font-weight:700; padding:10px 14px; text-align:center; white-space:nowrap; background:var(--ink); color:var(--label) }
+.dl-help { all:unset; display:block; box-sizing:border-box; width:100%; margin-top:6px; padding:6px 0; cursor:pointer; text-align:center; font-size:13px; color:var(--soft); word-break:keep-all }
+.dl-help b { color:var(--ink); text-decoration:underline; text-underline-offset:4px }
+.dl-help:focus-visible { outline:2px solid var(--tool); outline-offset:2px }
 .act.ghost { background:transparent; color:var(--ink); box-shadow:inset 0 0 0 1.5px var(--ink) }
 .soon { margin:30px 0 0; font-size:14px; color:var(--soft) }
 
@@ -97,7 +100,9 @@ h1, h2, .soon { text-shadow:var(--halo) }
 .ss-btns { display:flex; gap:8px; justify-content:flex-end; margin-top:auto }
 .ss-btns span { border:1.5px solid #ffffffb3; padding:5px 14px }
 .smartscreen .hl { outline:3px solid #ffd34d; outline-offset:2px }
-.install .note { font-size:13.5px }
+.install .note { font-size:13.5px; max-width:none; padding:0 }
+.install .note + .note { margin-top:8px }
+.install .note a { color:inherit; text-decoration:underline; text-underline-offset:3px }
 
 /* 404 */
 .lost { padding:120px 0; text-align:center }
@@ -141,7 +146,7 @@ h1, h2, .soon { text-shadow:var(--halo) }
 .s-shot { width:100%; height:auto; display:block; background:var(--shot); margin-bottom:28px }
 .sheet .qa, .sheet .install { background:var(--paper) }
 .sheet .qa { margin:0 0 8px }
-.sheet .install { margin-top:32px; word-break:keep-all }
+.sheet .install { margin:0 0 28px; word-break:keep-all }
 .sheet .install h2 { font-size:20px }
 @media (max-width:600px) {
   .s-in { padding:0 22px 30px }
