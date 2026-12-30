@@ -141,3 +141,11 @@ test('site.css 주소에 내용 해시를 붙여 CSS가 바뀌면 브라우저�
   const v2 = readFileSync(join(root, 'index.html'), 'utf8').match(/site\.css\?v=([0-9a-f]{8})"/)?.[1]
   assert.ok(v2 && v2 !== v1)
 })
+
+test('제목 글꼴: 실제 홈의 제목 글자가 빠짐없이 글꼴 주소에 들어 있다', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
+  const font = new URL(html.match(/id="serif-font"[^>]*href="([^"]*)"/)[1].replaceAll('&amp;', '&')).searchParams.get('text')
+  const titles = [...html.matchAll(/<(h1|h2)[^>]*>(.*?)<\/\1>|<section class="how">\s*<h3>(.*?)<\/h3>/gs)].map((m) => (m[2] ?? m[3]).replace(/<[^>]*>/g, '')).join('')
+  assert.match(titles, /쓰는 방법/)
+  assert.deepEqual([...new Set(titles.replace(/\s/g, ''))].filter((c) => !font.includes(c)), [])
+})
