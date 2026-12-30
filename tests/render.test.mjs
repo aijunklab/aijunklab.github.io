@@ -158,3 +158,10 @@ test('설치형은 앱 목록에서 제거하라고 안내한다', () => {
   assert.match(dl('https://x.kr/a-setup-1.0.0.exe'), /앱 목록에서 제거/)
   assert.match(dl('https://x.kr/a-portable.exe'), /파일을 지우면 끝/)
 })
+
+test('pdf 작품은 문제편과 해설편 버튼 두 개, 실행 파일 안내는 없음', () => {
+  const h = renderCard({ ...web, run: { type: 'pdf', url: 'https://x/q.pdf', guide: 'https://x/g.pdf', size: '5MB' } })
+  assert.match(h, /href="https:\/\/x\/q\.pdf" download="[^"]+ 문제편\.pdf"/)
+  assert.match(h, /href="https:\/\/x\/g\.pdf" download="[^"]+ 해설편\.pdf"/)
+  assert.doesNotMatch(h, /추가 정보|Windows/)
+})

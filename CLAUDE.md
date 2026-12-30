@@ -36,4 +36,5 @@
 
 - 실명·얼굴·실명 계정 URL을 공개 자료에 넣지 않는다. 신원은 "충남 체육교사"까지만.
 - 제목(헤드라인)에 마침표·쉼표를 쓰지 않는다. 작품 문구에도 쉼표를 쓰지 않는다(AI 티). `validateWorks`가 쉼표를 거부한다.
+- PDF 작품은 `assets/pdf/`에 두고 `run`을 `{type:"pdf", url: 문제편, guide: 해설편, size}`로 적는다(버튼 두 개).
 - exe는 GitHub Releases에 올리고 `works.json`의 url·size를 실제 값으로 바꾼다.
