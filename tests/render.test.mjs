@@ -53,6 +53,13 @@ test('설치 안내는 내려받기 버튼 바로 아래, 카드에도 한 줄',
   assert.doesNotMatch(renderCard(web), /dl-help/)
 })
 
+test('누른 횟수 줄은 카드에만 숨긴 채로, 실험 중이면 없음', () => {
+  assert.match(renderCard(web).split('<dialog')[0], /class="hits" data-say="명이 실행했어요" hidden/)
+  assert.match(renderCard(dl), /data-say="명이 내려받았어요"/)
+  assert.equal(renderCard(web).match(/class="hits"/g).length, 1)
+  assert.doesNotMatch(renderCard({ ...web, wip: true }), /class="hits"/)
+})
+
 test('상세: 설치형에만 설치 안내', () => {
   assert.match(renderDetail(dl), /추가 정보/)
   assert.doesNotMatch(renderDetail(web), /추가 정보/)

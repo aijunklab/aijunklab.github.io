@@ -58,6 +58,7 @@ h1, h2, .soon { text-shadow:var(--halo) }
 .tag .in p { font-size:14px; color:var(--soft); margin:0; line-height:1.5 }
 .acts { display:flex; align-items:center; gap:16px; margin-top:16px }
 .act { flex:1; font-size:14px; font-weight:700; padding:10px 14px; text-align:center; white-space:nowrap; background:var(--ink); color:var(--label) }
+.tag .in .hits { margin-top:8px; text-align:center; font-size:13px }
 .dl-help { all:unset; display:block; box-sizing:border-box; width:100%; margin-top:6px; padding:6px 0; cursor:pointer; text-align:center; font-size:13px; color:var(--soft); word-break:keep-all }
 .dl-help b { color:var(--ink); text-decoration:underline; text-underline-offset:4px }
 .dl-help:focus-visible { outline:2px solid var(--tool); outline-offset:2px }
