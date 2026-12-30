@@ -47,7 +47,8 @@ test('상세: 문제/시도/결과 세 줄', () => {
 test('설치 안내는 내려받기 버튼 바로 아래, 카드에도 한 줄', () => {
   const html = renderCard(dl)
   const [card, sheet] = html.split('<dialog')
-  assert.match(card, /class="dl-help" data-open="w-/)
+  assert.match(card, /class="dl-help" data-open="w-[^>]*>설치 안내</)
+  assert.match(sheet, /그래도 계속/)
   assert.ok(sheet.indexOf('s-acts') < sheet.indexOf('class="install"') && sheet.indexOf('class="install"') < sheet.indexOf('s-shot'))
   assert.equal(html.match(/class="install"/g).length, 1)
   assert.doesNotMatch(renderCard(web), /dl-help/)

@@ -37,6 +37,12 @@ for (const o of document.querySelectorAll('[data-open]')) o.addEventListener('cl
   pushed = true
   location.hash = o.dataset.open.slice(2)
 })
+// 설치형은 내려받기를 누른 순간 설치 안내를 펼쳐 보여 준다. 막히는 때가 바로 그다음이라서
+for (const a of document.querySelectorAll('.act.dl')) a.addEventListener('click', () => {
+  const d = a.closest('dialog') ?? a.closest('article').nextElementSibling
+  if (!d.open) { d.showModal(); pushed = true; location.hash = d.id.slice(2) } // 먼저 열어 두면 syncSheet가 설명창 열기로 세지 않는다
+  d.querySelector('.install').scrollIntoView()
+})
 for (const d of sheets) {
   d.addEventListener('click', (ev) => { if (ev.target === d) d.close() })
   d.addEventListener('close', () => {

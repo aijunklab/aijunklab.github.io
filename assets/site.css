@@ -58,9 +58,11 @@ h1, h2, .soon { text-shadow:var(--halo) }
 .tag .in p { font-size:14px; color:var(--soft); margin:0; line-height:1.5 }
 .acts { display:flex; align-items:center; gap:16px; margin-top:16px }
 .act { flex:1; font-size:14px; font-weight:700; padding:10px 14px; text-align:center; white-space:nowrap; background:var(--ink); color:var(--label) }
-.tag .in .hits { margin-top:8px; text-align:center; font-size:13px }
-.dl-help { all:unset; display:block; box-sizing:border-box; width:100%; margin-top:6px; padding:6px 0; cursor:pointer; text-align:center; font-size:13px; color:var(--soft); word-break:keep-all }
-.dl-help b { color:var(--ink); text-decoration:underline; text-underline-offset:4px }
+.under { display:flex; justify-content:center; align-items:center; font-size:13px; color:var(--soft) }
+.tag .in .hits { margin-top:10px; font-size:13px }
+.hits:not([hidden]) + .dl-help::before { content:"·"; display:inline-block; margin:0 7px }
+.dl-help { all:unset; margin-top:10px; cursor:pointer; text-decoration:underline; text-underline-offset:4px }
+.dl-help:hover { color:var(--ink) }
 .dl-help:focus-visible { outline:2px solid var(--tool); outline-offset:2px }
 .act.ghost { background:transparent; color:var(--ink); box-shadow:inset 0 0 0 1.5px var(--ink) }
 .soon { margin:30px 0 0; font-size:14px; color:var(--soft) }
@@ -93,6 +95,9 @@ h1, h2, .soon { text-shadow:var(--halo) }
 .install { margin-top:48px; padding:24px; background:var(--label) }
 .install h2 { font-family:var(--serif); font-size:24px; margin:0 0 8px; text-shadow:none }
 .install > p { margin:0; color:var(--soft); line-height:1.7; font-size:14.5px }
+.install h3 { font-size:15px; margin:18px 0 4px }
+.install .path { margin-top:10px; line-height:2.1 }
+.sheet .install { scroll-margin-top:56px } /* 위에 붙어 있는 × 줄 높이 */
 .steps { list-style:none; padding:0; margin:20px 0; display:grid; grid-template-columns:1fr 1fr; gap:20px }
 .steps p { font-size:14px; margin:10px 0 0 }
 .smartscreen { background:#0f62b7; color:#fff; padding:16px 16px 12px; font-size:12.5px; line-height:1.5; display:flex; flex-direction:column; gap:8px; min-height:170px }
