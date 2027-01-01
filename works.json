@@ -1,5 +1,24 @@
 [
   {
+    "slug": "copier",
+    "name": "용지가 걸렸습니다",
+    "kind": "play",
+    "date": "2027-01",
+    "wip": true,
+    "line": "1교시 전에 복사기를 고치는 퍼즐 게임",
+    "problem": "수업 5분 전에 꼭 용지가 걸린다. 다 뺀 것 같은데 안쪽에 조각이 남아 또 걸린다",
+    "attempt": "걸린 종이를 살살 당겨 빼고 롤러 속에 숨은 범인을 찾는다. 찢어진 조각부터 스테이플러 심과 누가 흘린 귤까지 물건마다 빼는 손놀림이 다르다",
+    "result": "60단계와 결말까지 만들었다. 아직 실험 중이다. 직접 해 보며 난이도와 손맛을 다듬고 있다",
+    "run": {
+      "type": "web",
+      "url": "https://aijunklab.github.io/copier/"
+    },
+    "reel": null,
+    "shot": "assets/shots/copier.jpg",
+    "updated": "2027-01",
+    "usage": "수업용이 아니라 업무 중 5분 머리 식힐 때"
+  },
+  {
     "slug": "interview-exam",
     "name": "임용 심층면접 예상문제",
     "kind": "tool",
